@@ -1,8 +1,6 @@
 # git tips
 
-# Setup
-
-## Mac
+## Setup
 
 1. Install Git. On mac, git comes with Xcode's command line tools. If for some reason you don't have git and don't want to install Xcode, you can download it here: http://git-scm.com/download/mac On Windows, you can get it here: http://msysgit.github.io/
 
@@ -18,7 +16,7 @@ git config --global color.ui true
 
 3. Finally, you'll probably want to do something about caching your password. For mac users, you can follow the stuff on the page above about enabling password caching. Alternatively (e.g. if you're using Windows or your version of git is too old), set up a .netrc (mac) or _netrc (windows): http://ithaca.arpinum.org/2010/10/14/fun-with-netrc.html
 
-# Doing work
+## Doing work
 
 1. Clone a repo:
 ```
@@ -74,7 +72,7 @@ git branch --set-upstream jrb/my-awesome-feature origin/jrb/my-awesome-feature
 
 8. Check out what branches you've got with ```git branch -avv```. The "-a" shows remote branches, and the "-vv" gives you lots of output.
 
-# Getting someone else's work
+## Getting someone else's work
 
 1. The easiest-to-understand way to get remote work is to do ```git fetch [remote name]```. This will bring all of the remote branches from "remote name" into your local repo. So, if there was a branch named "jrb/foo" on origin and you do ```git fetch origin``` then you'll have a branch in your repo named "origin/jrb/foo"
 
@@ -86,7 +84,7 @@ git merge origin/jrb/foo
 
 3. Doing ```git pull``` will do all kinds of magical stuff. It'll start by doing a ```git fetch``` behind the scenes. Then, for any local branch that is tracking a remote branch (see above), it will attempt to automatically merge the remote branch into the local branch. If you don't want to pull _all_ branches, you can do ```git pull [remote name] [local branch name]```. This will only work if "local branch name" is tracking some remote branch on "remote name". A common command is ```git pull origin master```, because local master is usually tracking a remote master on a remote called "origin"
 
-# Getting work into master
+## Getting work into master
 
 If you're like me, you'll probably make a mess in your branch with all kinds of interim commits. It's nice to clean those up before they end up in master. In an ideal world, every commit in master would be a "working" version. That way, the "bisect" command can be used to find when bugs are introduced, etc.
 
@@ -109,7 +107,7 @@ The "i" option will cause an interactive rebase. Your $EDITOR will launch.
 
 5. Push this new branch to the github. Go to github and create a pull request. Get someone to review it.
 
-# What's a pull request?
+## What's a pull request?
 
 "Pull Requests" are a github (but not git) concept. The _only_ way you can make one is by logging in to github.com and using the web UI. Basically, it's a way to say to other people working on your repo "hey, I'd like to merge branch 'a' into branch 'b'". 99% of the time, branch "b" will be master.
 
@@ -119,7 +117,7 @@ Pull requests have a "merge" button that will basically run ```git fetch; git ch
 
 If there's an open pull request and some developer fires up a command line and just does the merge (and then pushes the merge to github) it will automatically close the pull request (since the merge actually happened). More generally, if the "source" branch of the pull request ends up as part of the "destination" branch by any action, the pull request will be closed.
 
-# What's a fork?
+## What's a fork?
 
 Git is a distributed version control system. Really generally speaking, every single clone of a repo is a fork.
 
@@ -127,15 +125,15 @@ Github has a formalized concept of "forks". Basically, it's a way for developers
 
 Since we all have r/w access to the main repo, we don't NEED to use forks. But, if you want to, you can. On Brackets, for instance, I use my own fork to do really experimental stuff that I wouldn't want to check in to the main repo. If I end up wanting to submit some of it, I can still put up a pull request.
 
-# Resolving Merge / Rebase conflicts
+## Resolving Merge / Rebase conflicts
 
 This basically works like every other version control system. If you have a merge tool set up (google on how to do this), the merge tool will launch when you do a git merge or git rebase with a conflict. If you're a command line dood, you'll just get an error and git will put some ">>>>>>" strings in the conflicted file. Fire up an editor, fix the file(s), do a ```git add``` followed by ```git commit``` and you're all set. (With a rebase, you might have to do ```git rebase --continue```.) You can bail on a merge/rebase with ```git merge --abort``` or ```git rebase --abort```.
 
-# GUI tools
+## GUI tools
 
 Someone else will have to comment on this. Some people like "Tower" and "SourceTree" on the mac. I have no idea what people use on Windows.
 
-# Make your mac command line awesome
+## Make your mac command line awesome
 
 The command line in git-bash on Windows is already awesome (it shows current branch and has great autocomplete).
 
