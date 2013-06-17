@@ -4,7 +4,7 @@
 
 ## Mac
 
-1. Install Git. Git comes with Xcode's command line tools. If for some reason you don't have git and don't want to install Xcode, you can download it here: http://git-scm.com/download/mac
+1. Install Git. On mac, git comes with Xcode's command line tools. If for some reason you don't have git and don't want to install Xcode, you can download it here: http://git-scm.com/download/mac On Windows, you can get it here: http://msysgit.github.io/
 
 2. Follow the setup steps here: https://help.github.com/articles/set-up-git At the very least, you'll want to do something like:
 ```
@@ -15,13 +15,8 @@ And, you can make your life even better by also doing the following to make all 
 ```
 git config --global color.ui true
 ```
-Finally, you'll probably want to follow the stuff on the page above about enabling password caching. Or, alternatively, set up a .netrc: http://ithaca.arpinum.org/2010/10/14/fun-with-netrc.html
 
-## Windows
-
-1. Install git for Windows: http://msysgit.github.io/
-
-2. If you want to, set up a _netrc file in your home directory with your github username and password: http://ithaca.arpinum.org/2010/10/14/fun-with-netrc.html (Note: on Windows, it's _netrc, not .netrc)
+3. Finally, you'll probably want to do something about caching your password. For mac users, you can follow the stuff on the page above about enabling password caching. Alternatively (e.g. if you're using Windows or your version of git is too old), set up a .netrc (mac) or _netrc (windows): http://ithaca.arpinum.org/2010/10/14/fun-with-netrc.html
 
 # Doing work
 
