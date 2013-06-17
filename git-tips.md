@@ -114,6 +114,24 @@ The "i" option will cause an interactive rebase. Your $EDITOR will launch.
 
 5. Push this new branch to the github. Go to github and create a pull request. Get someone to review it.
 
+# What's a pull request?
+
+"Pull Requests" are a github (but not git) concept. The _only_ way you can make one is by logging in to github.com and using the web UI. Basically, it's a way to say to other people working on your repo "hey, I'd like to merge branch 'a' into branch 'b'". 99% of the time, branch "b" will be master.
+
+Github has a nice interface where you can discuss pull requests, do code reviews, and so forth. You can go look at some closed ones in this repo.
+
+Pull requests have a "merge" button that will basically run ```git fetch; git checkout b; git merge a; git push origin b```. In other words, it'll actually do the merge on the remote repo.
+
+If there's an open pull request and some developer fires up a command line and just does the merge (and then pushes the merge to github) it will automatically close the pull request (since the merge actually happened). More generally, if the "source" branch of the pull request ends up as part of the "destination" branch by any action, the pull request will be closed.
+
+# What's a fork?
+
+Git is a distributed version control system. Really generally speaking, every single clone of a repo is a fork.
+
+Github has a formalized concept of "forks". Basically, it's a way for developers to easily contribute to repos they don't have write access to. A github user can "fork" any repo that they have read access to. This gives them a write access version in their own namespace. They can then make edits, and put up a pull request (using github.com) from their fork to the main repo.
+
+Since we all have r/w access to the main repo, we don't NEED to use forks. But, if you want to, you can. On Brackets, for instance, I use my own fork to do really experimental stuff that I wouldn't want to check in to the main repo. If I end up wanting to submit some of it, I can still put up a pull request.
+
 # Resolving Merge / Rebase conflicts
 
 This basically works like every other version control system. If you have a merge tool set up (google on how to do this), the merge tool will launch when you do a git merge or git rebase with a conflict. If you're a command line dood, you'll just get an error and git will put some ">>>>>>" strings in the conflicted file. Fire up an editor, fix the file(s), do a ```git add``` followed by ```git commit``` and you're all set. (With a rebase, you might have to do ```git rebase --continue```.) You can bail on a merge/rebase with ```git merge --abort``` or ```git rebase --abort```.
