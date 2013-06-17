@@ -1,0 +1,145 @@
+# git tips
+
+# Setup
+
+## Mac
+
+1. Install Git. Git comes with Xcode's command line tools. If for some reason you don't have git and don't want to install Xcode, you can download it here: http://git-scm.com/download/mac
+
+2. Follow the setup steps here: https://help.github.com/articles/set-up-git At the very least, you'll want to do something like:
+```
+git config --global user.name "Your Name Here"
+git config --global user.email "your_email@example.com"
+```
+And, you can make your life even better by also doing the following to make all your git commands print stuff in color:
+```
+git config --global color.ui true
+```
+Finally, you'll probably want to follow the stuff on the page above about enabling password caching. Or, alternatively, set up a .netrc: http://ithaca.arpinum.org/2010/10/14/fun-with-netrc.html
+
+## Windows
+
+1. Install git for Windows: http://msysgit.github.io/
+
+2. If you want to, set up a _netrc file in your home directory with your github username and password: http://ithaca.arpinum.org/2010/10/14/fun-with-netrc.html (Note: on Windows, it's _netrc, not .netrc)
+
+# Doing work
+
+1. Clone a repo:
+```
+git clone https://github.com/adobe-photoshop/github-sandbox.git [dir to clone into]
+```
+With the public github, it's best to use the https url, so you don't have to get around the corporate firewall. With corporate github, you _must_ use the ssh url.
+
+2. Do any feature development work in a branch:
+```
+# create a new branch that points to whatever your current branch head points to
+git branch [branch name]
+# actually switch to the new branch
+git checkout [branch name]
+```
+or, do it all in one shortcut command
+```
+git checkout -b [new branch name]
+```
+It's customary to name your branch with your initials followed by a "/" and then a short description of the feature. So, something like "jrb/my-awesome-feature"
+
+3. Do some actual work (create and edit files)
+
+4. See what you changed with ```git status```
+
+5. Stage files for committing with ```git add [filename]```. Note that you "add" both files that are completely new (not yet in the repo) and that have changed. The add command gets them ready for a commit. After you stage them, when you do ```git status```, you'll see them listed under "Changes to be committed"
+
+6. Actually commit your files with ```git commit -m 'some message'```. If you don't use the -m option, git will open your $EDITOR and let you type a commit message.
+
+7. Right now, your hard work is only on your local repo. To show it to others, you need to put it up on some remote repo (like the one on github). You can see all your remote repos with ```git remote -v```. If you cloned from github, you'll probably have one called "origin". To put your branch up on that repo, you "push" it:
+```
+git push [repo name] [local branch name]:[remote branch name]
+```
+So, you'll want something like:
+```
+git push origin jrb/my-awesome-feature:jrb/my-awesome-feature
+```
+If the local and remote branch names are the same (they usually are), you can just list the branch name once:
+```
+git push origin jrb/my-awesome-feature
+```
+If you want your local branch to "track" the remote branch (which means a ```git pull``` will automatically merge remote changes to your local branch, you can throw a "-u" option in there:
+```
+git push -u origin jrb/my-awesome-feature
+```
+Or, if you forget to do that, you can always do it later with
+```
+git branch --set-upstream [local branch name] [remote name]/[remote branch name]
+```
+So, something like:
+```
+git branch --set-upstream jrb/my-awesome-feature origin/jrb/my-awesome-feature
+```
+
+8. Check out what branches you've got with ```git branch -avv```. The "-a" shows remote branches, and the "-vv" gives you lots of output.
+
+# Getting someone else's work
+
+1. The easiest-to-understand way to get remote work is to do ```git fetch [remote name]```. This will bring all of the remote branches from "remote name" into your local repo. So, if there was a branch named "jrb/foo" on origin and you do ```git fetch origin``` then you'll have a branch in your repo named "origin/jrb/foo"
+
+2. Once you've fetched, you can merge remote branches (that are cached in your local repo) into your local branches. So, if you have local branch "jrb/foo" you could do:
+```
+git checkout jrb/foo # if you're not already on that branch
+git merge origin/jrb/foo
+```
+
+3. Doing ```git pull``` will do all kinds of magical stuff. It'll start by doing a ```git fetch``` behind the scenes. Then, for any local branch that is tracking a remote branch (see above), it will attempt to automatically merge the remote branch into the local branch. If you don't want to pull _all_ branches, you can do ```git pull [remote name] [local branch name]```. This will only work if "local branch name" is tracking some remote branch on "remote name". A common command is ```git pull origin master```, because local master is usually tracking a remote master on a remote called "origin"
+
+# Getting work into master
+
+If you're like me, you'll probably make a mess in your branch with all kinds of interim commits. It's nice to clean those up before they end up in master. In an ideal world, every commit in master would be a "working" version. That way, the "bisect" command can be used to find when bugs are introduced, etc.
+
+Often, before putting up a "pull request" (which is a github, but _not_ git, concept), it's useful to both _rebase_ and _squash_/_rewrite_ your commits. It sounds like a lot of work, but it's actually really easy.
+
+1. Make sure you have the latest remote master with ```git fetch````
+
+2. Make and checkout a new branch that points to the same place your current branch head does (assumes you already have the current branch you want to be in master already checked out):
+```
+git checkout -b jrb/my-ready-to-merge-feature
+```
+
+3. "Rebase" all your commits to origin/master. Rebasing to a point "foo" means "find the first commit in your branch that diverges from the master branch, then move all commits in your branch to occur after 'foo'". In other words, it moves the base of your branch to the new location.
+```
+git rebase -i origin/master
+```
+The "i" option will cause an interactive rebase. Your $EDITOR will launch.
+
+4. In this interface, you can choose to keep, squash, fixup (keep but change commit message), or throw out any commits. Note that this will only affect your NEW branch. Your old branch will stay exactly as it was in case you screw up. Once you save that file, you'll then get new editor windows to fix up anything you specified.
+
+5. Push this new branch to the github. Go to github and create a pull request. Get someone to review it.
+
+# Resolving Merge / Rebase conflicts
+
+This basically works like every other version control system. If you have a merge tool set up (google on how to do this), the merge tool will launch when you do a git merge or git rebase with a conflict. If you're a command line dood, you'll just get an error and git will put some ">>>>>>" strings in the conflicted file. Fire up an editor, fix the file(s), do a ```git add``` followed by ```git commit``` and you're all set. (With a rebase, you might have to do ```git rebase --continue```.) You can bail on a merge/rebase with ```git merge --abort``` or ```git rebase --abort```.
+
+# GUI tools
+
+Someone else will have to comment on this. Some people like "Tower" and "SourceTree" on the mac. I have no idea what people use on Windows.
+
+# Make your mac command line awesome
+
+The command line in git-bash on Windows is already awesome (it shows current branch and has great autocomplete).
+
+To get something similar on mac, you need to edit your .bash_profile and source a few scripts that ship with Xcode/git. My bash profile looks like this:
+
+```bash
+source /Applications/Xcode.app/Contents/Developer/usr/share/git-core/git-completion.bash
+source /Applications/Xcode.app/Contents/Developer/usr/share/git-core/git-prompt.sh
+PS1='\[\e[0;30m\][\u@\h:\W$(__git_ps1 " (%s)")]\$\[\e[0m\] '
+
+if [ -f `brew --prefix`/etc/bash_completion ]; then
+  . `brew --prefix`/etc/bash_completion
+fi
+```
+
+Also, installing bash-completion will make your life way more amazing (even when not using git):
+
+1. First, install homebrew if you haven't: http://mxcl.github.io/homebrew/  (Sure, it's crazy to curl a random file on the Internet, pipe it directly in to ruby, and then type in your root password when prompted. But it's Adobe's computer, not yours...)
+
+2. Do ```brew install bash-completion```
