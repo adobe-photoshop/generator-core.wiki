@@ -6,7 +6,7 @@ The document should cover both the user experience of these things and high-leve
 
 ## Status
 
-This is a very early draft. Right now, it just contains unreviewed notes that Joel jotted down and Tim subsequently butchered.
+This is a very early draft. Right now, it contains unreviewed notes that Joel jotted down, which were subsequently butchered by Tim.
 
 ## Use case 1 - Using "default" Generator
 
