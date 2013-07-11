@@ -27,7 +27,7 @@ This is a very early draft. Right now, it just contains unreviewed notes that Jo
 
 ## Use case 3 - My friend gave me a plug-in and I want to use it
 
-1. To use a plug-in 
+1. To use a plug-in drop it into the Generator folder located in the third party plug-ins folder.
 
 
 ## Other things to consider
