@@ -7,6 +7,7 @@ Besides the built-in, pipe-based Generator, multiple other Generators can connec
 The state of Generator after shipping Photoshop is considered "undefined". Other possible states are "disabled" and "enabled". Photoshop will only start Generator automatically in the "enabled" state. The state is persistent across Photoshop restarts.
 
 There are three ways to enable Generator:
+
 1. Putting anything into the folder for third-party Generator plugins and (re)starting Photoshop (only with Generator state "undefined", i.e., after shipping)
 2. Checking one of the menu items provided by built-in Generator plugins (Generator state "undefined" or "disabled")
 3. Checking "Enable Generator" in the Plug-Ins preferences panel and clicking OK
