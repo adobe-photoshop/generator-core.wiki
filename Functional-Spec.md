@@ -10,7 +10,7 @@ This is a very early draft. Right now, it just contains unreviewed notes that Jo
 
 ## Use case 1 - Using "default" Generator
 
-1. User must enable Generator in some way (e.g. through a preference). After they enable it, Generator will always be started by PS at PS launch. Generator will communicate with PS over pipes. (Having KVLR Remote connections enabled will *not* be necessary.)
+1. Users enable Generator either by selection of any of the submenus under File -> Generate or by clicking on the "Enable Generator" checkbox in the Preferences panel. After they enable it, Generator will always be started by PS at PS launch. Generator will communicate with PS over pipes. (Having KVLR Remote connections enabled will *not* be necessary.)
 2. Entire "Generate" menu will be disabled if Generator is disabled.
 3. Contents of "Generate" menu will be populated by the Generator process if it is running. Generator can change the contents of the menu at any time, as well as set enabled/disabled and checked/unchecked states of menu items.
 4. When PS launches Generator, it will give Generator a list of paths to scan for plugins. Generator will load any Generator plugins it finds at those paths. This way, users can install Generator plugins simply by placing a folder in a specific location.
