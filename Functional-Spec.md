@@ -19,14 +19,18 @@ This is a very early draft. Right now, it just contains unreviewed notes that Jo
 ## Use case 2 - Launching Generator from command line
 
 1. To use generator from the command line, the user must enable remote KVLR connections via the "Enable Remote Connections" preference.
-2. User installs "generator-cli" globally on their system with ```npm install -g generator-cli``` or by cloning the generator-core github repo and running ```npm install```. This installs all necessary dependencies. Then, they can install any plugins in any folder they want (either using npm or simply downloading them)
+2. User installs "generator-cli" globally on their system with ```npm install -g generator-cli``` or by cloning the generator-core github repo and running ```npm install```. This installs all necessary dependencies. Then, they can install any plugins in any folder they want (either using npm or simply downloading them).
 3. User launches generator with the command line ```generator -f [folder with plugin]```. Multiple folders can be specified with multiple ```-f``` options.
 4. If a launched-by-PS Generator process exists, then PS shuts down this process when a new Generator connects. The old "Generate" menu is cleared when the launched-by-PS process is shut down.
 5. The new Generator process is responsible for the contents of the "Generate" menu. If this process dies/crashes (detectible on the PS side when the KVLR connection closes), then PS should clear the menu.
 6. PS does *not* launch a new Generator process if the user has ever (during this PS session) started a Generator process from the command line.
 
+## Use case 3 - My friend gave me a plug-in and I want to use it
+
+1. To use a plug-in 
+
+
 ## Other things to consider
 
 1. Do we want a way for the user to install a new Generator core into photoshop (that is then launched by PS)? One possibility would be to have the user put a Generator directory in the third-party plugins folder. If PS sees this, it launches that Generator. If not, it launches the Generator in the "Required" plugins folder.
-
 
