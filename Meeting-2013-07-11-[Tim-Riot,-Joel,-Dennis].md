@@ -2,7 +2,7 @@
 
 Besides the built-in, pipe-based Generator, multiple other Generators can connect via TCP/IP at the same time without stopping other existing Generator processes from running. This allows plugins that require a newer version of Generator to run at the same time as plugins that would not work with the newer version. This is not possible if only one Generator can be active at any given time.
 
-### Enabling/disabling built-in
+### Enabling/disabling built-in Generator
 
 The state of Generator after shipping Photoshop is considered "undefined". Other possible states are "disabled" and "enabled". Photoshop will only start Generator automatically in the "enabled" state. The state is persistent across Photoshop restarts.
 
@@ -12,7 +12,12 @@ There are three ways to enable Generator:
 2. Checking one of the menu items provided by built-in Generator plugins (Generator state "undefined" or "disabled")
 3. Checking "Enable Generator" in the Plug-Ins preferences panel and clicking OK
 
-When Generator gets enabled/disabled, Photoshop launches/terminates the built-in Generator. When Photoshop launches and Generator is enabled, the built-in Generator is launched as well.
+When Generator gets enabled, Photoshop launches the built-in Generator. When Photoshop launches and Generator is enabled, the built-in Generator is launched as well.
+
+When shutting down Photoshop, all Generator instances should be sent an event to inform them.
+
+When disabling the built-in Generator or shutting down Photoshop, the built-in Generator needs to be terminated. Photoshop should first send an event to Generator (either about it being disabled, or the shutdown event mentioned above), and wait at least one second before killing the process if Generator fails to exit on its own.
+
 
 ### Menus
 
@@ -24,6 +29,10 @@ Photoshop does not check or uncheck any menu items by itself. If the user select
 
 ### Plug-Ins
 
-### Persistence
+When Generator starts, plug-ins will be requested to reset their state by discarding any caches and requesting all relevant information from Photoshop.
 
-### Conflicts
+Since Photoshop has no way of knowing when Generator plug-ins are done, they should not perform any actions during batch processes, and possibly in other situations. For this to work, Photoshop needs to send an event   to running Generator instances before and after such times.
+
+During such times, Generator will by default stop forwarding events to plugins or actions to Photoshop. Plug-ins will be notified about the suspension, allowing them to stop ongoing operations. Afterwards, they will be told to again reset their state. This is necessary since batch operations may have been modified the document in the mean time.
+
+### Persistence
