@@ -140,7 +140,11 @@ You can request a specific JSON version for those APIs by specifying "version" =
 ```
 ## Sample Document and JSON
 
-This is the actual output of sendDocumentInfoToNetworkClient for a sample PSD, Shaped.psd, which contains all the various layer types and attributes expressed by the JSON format.
+This is the actual output of sendDocumentInfoToNetworkClient for this sample PSD, Shapes.psd
+
+ ![Shapes.psd](images/Shapes.psd)
+
+which contains all the various layer types and attributes expressed by the JSON format.
 
 ```
 {
