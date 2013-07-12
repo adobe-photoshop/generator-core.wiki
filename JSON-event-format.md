@@ -5,7 +5,7 @@ This JSON format is used by the following Kevlar APIs
 
 You can request a specific JSON version for those APIs by specifying "version" = [version string] in the input descriptor. For now the version is ignored, as there is only one version, and you'll always get the latest version ("0.2.0" as of writing, "1.0.0" upon release)
 
-## The JSON format for Generator:
+## The Generator JSON format
 
 ```
 {
