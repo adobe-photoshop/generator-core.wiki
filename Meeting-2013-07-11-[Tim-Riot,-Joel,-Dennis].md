@@ -34,5 +34,3 @@ When Generator starts, plug-ins will be requested to reset their state by discar
 Since Photoshop has no way of knowing when Generator plug-ins are done, they should not perform any actions during batch processes, and possibly in other situations. For this to work, Photoshop needs to send an event   to running Generator instances before and after such times.
 
 During such times, Generator will by default stop forwarding events to plugins or actions to Photoshop. Plug-ins will be notified about the suspension, allowing them to stop ongoing operations. Afterwards, they will be told to again reset their state. This is necessary since batch operations may have been modified the document in the mean time.
-
-### Persistence
