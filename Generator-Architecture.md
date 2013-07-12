@@ -44,9 +44,9 @@ Plug-ins that _ship with_ photoshop will contain a generator.jsx file that is re
 
 The built-in generator will communicate over pipes (where the FDs/names of those pipes are passed on the command line). All other generator processes will communicate over TCP sockets (so the user must enable remote connections). Thus, all Generator processes will be in 1:1 correspondence with a KVLR connection (either pipe-based or socket-based).
 
-After a Generator process starts up, it will send a command to Photoshop to say that it is a generator process. This command is sent after ALL initialization (including menu setup) is done, so that Photoshop knows Generator is fully ready to handle events.
+After a Generator process starts up, it will send a command to Photoshop to say that it is a generator process. This command is sent after ALL initialization (including menu setup) is done, so that Photoshop knows Generator is fully ready to handle events. (**Open Question:** Is this "nodeConnection" or something new? Shouldn't "networkSubscribeEvent" indicate readiness to receive events? )
 
-When Photoshop quits, all registered Generator KVLR connections should be sent a "Photoshop is closing soon" event. (**Open Question:** What is this event?)
+When Photoshop quits, all registered Generator KVLR connections should be sent a "Photoshop is closing soon" event. (**Open Question:** What is this event? And how do you sign up for it, if needed? )
 
 ### Enabling/disabling built-in Generator
 
@@ -59,6 +59,8 @@ There are three ways to enable Generator:
 2. Checking one of the menu items provided by built-in Generator plugins (if Generator is in state "undefined" or "disabled")
 
 3. Checking "Enable Generator" in the Plug-Ins preferences panel and clicking OK
+
+(**Open Question:** What about launching upon open of a document with generator meta data? )
 
 When Generator gets enabled, Photoshop launches the built-in Generator. When Photoshop launches and Generator is enabled, the built-in Generator is launched as well.
 
@@ -80,6 +82,8 @@ The menu section for the built-in generator will be special in a number of ways:
 
 3. When a "dummy" menu item is chosen Photoshop will cache the menu events until the built-in Generator launched, initialized, and has replaced its menu items. After all of this, the menu events will be sent to that Generator process (KVLR connection)
 
+**Open question:** How do we know when PS can stop caching menu events if the menu event subscription never happens? Can we flush them at some point?  (e.g. the "generator-is-ready" command from above in the init section).  Will there be a timeout?
+
 When the built-in Generator is enabled, then Generator will handle the creation of all menus (for both built-in and third-party-installed plugins). Scanning of the generate.jsx files will not be done.
 
 **Note:** Menus for third-party plugins will NOT be displayed if the user has _explicitly_ disabled Generator in the preferences. This is by design.
@@ -94,11 +98,15 @@ Since Photoshop has no way of knowing when Generator plug-ins are done handling 
 
 During such times, the Generator core will (by default) 1. stop forwarding events from the core to any plug-ins and 2. will return errors to any plug-ins that request to send commands to Photoshop. Plug-ins will be notified about the suspension, allowing them to stop ongoing operations. Afterwards, they will be told to again reset their state. This is necessary since batch operations may have modified the document in the mean time. It will be possible for plugins to explicitly request that they receive events and are able to send commands during "GeneratorUnsafe" times. (For example, this might be useful to create a generator plugin that simply logs everything that happens in Photoshop.)
 
+Photoshop stores up events until the current PS event/command is done processing.  That currently includes batch actions (actions are a single command). This is (partly) a performance issue, we don't want to be building/diffing for the event messages at every transient change to the document.  We could modify this somewhat (for example, sending events after each action step), but we need to limit the time PS processes event somehow.
+
 ### Localization
 
 The Generator core will provide an API for accessing Photoshop's locale. It will be up to plug-in developers to decide if/how they handle localization for both menus they create and any other UI.
 
 **Open question:** Will the generator.jsx file for "dummy" menus also be used for localization? If so, how does this work?
+
+Any plugin we ship will have its generator.jsx checked into perforce and have localizable strings in $$$/ZString format. They are then picked up by an automated scan of the perforce source tree, and placed in a list for our translators and they build dictionary files we ship with Photoshop. From the above, third party plugins don't use generator.jsx. Their menus will be built by the plugin, and localization happens in whatever fashion the plugin chooses.
 
 ### Location of Node executable, convert executable and core generator code
 
