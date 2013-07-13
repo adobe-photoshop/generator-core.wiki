@@ -1,4 +1,3 @@
-
 For more information on how to connect to Kevlar, and send ExtendScript to Photoshop over a socket connection, refer to the Photoshop CC SDK 
 
 ## networkEventSubscribe
@@ -60,7 +59,7 @@ Subscribe to changes, sends any relevant change info back on subscribing socket/
 		//you will always get the current version for now: "0.2.0" or "0.1.0" on release
 		desc1.putString( stringIDToTypeID( "version" ),  "1.0.0" );
 
-		executeAction( idNS, desc1, DialogModes.NO );```
+		executeAction( idNS, desc1, DialogModes.NO );
 
     Sample notification after selecting a generator menu item  (message type JavaScript):
 
@@ -141,7 +140,7 @@ Subscribe to changes, sends any relevant change info back on subscribing socket/
 	//or
 	desc1.putInteger( stringIDToTypeID( "compIndex" ), compIndex );
 
-	executeAction( idNS, desc1, DialogModes.NO );```
+	executeAction( idNS, desc1, DialogModes.NO );
 
 
  Thumbnail is returned as message type Image (pixmap type)
@@ -236,7 +235,7 @@ Subscribe to changes, sends any relevant change info back on subscribing socket/
 	desc1.putInteger( stringIDToTypeID( "format" ), formatIndex ); //1 is JPEG, 2 is pixmap (uncompressed w/ transparency)
 	desc1.putString( stringIDToTypeID( "version" ), "1.0.0" ); //format version. only 1.0.0 will be supported at release
 
-	executeAction( idNS, desc1, DialogModes.NO );```
+	executeAction( idNS, desc1, DialogModes.NO );
 
  Returns JSON for requested image/layer attributes. See JSONFormat.txt for details
  Sample reply:
@@ -248,7 +247,7 @@ Subscribe to changes, sends any relevant change info back on subscribing socket/
 	"bounds":{"top":0,"left":0,"bottom":360,"right":504},
 	"resolution":72.000000,
 	"globalLight":{"angle":120,"altitude":30},
-	"generatorSettings":false}```
+	"generatorSettings":false}
 
 ## sendDocumentStreamToNetworkClient
 
@@ -266,7 +265,7 @@ Subscribe to changes, sends any relevant change info back on subscribing socket/
 	desc1.putBoolean( stringIDToTypeID( "path" ), true ); //optional, instead of returning the file stream back over the wire, write it to
 								 //a file local to the server, and return the path as a string argument in the JSON
 								//part of the FileStream Reply
-	executeAction( idNS, desc1, DialogModes.NO );```
+	executeAction( idNS, desc1, DialogModes.NO );
 
  The maximum size returned by PS is 2 GB, if you have a smart object bigger than 2 GB, you need to use the position/size format. To return chunks, or the path format to write it to a temp file. Document stream/attributes are returned as a FileStream Reply  (see below)
 
@@ -343,16 +342,16 @@ Subscribe to changes, sends any relevant change info back on subscribing socket/
 	var propJSON = stringIDToTypeID("json");
 	var propBla = stringIDToTypeID("bla");
 	var keyTo = charIDToTypeID( 'T   ' );
-	var actionSet = charIDToTypeID( "setd" );```
+	var actionSet = charIDToTypeID( "setd" );
 
 	//set the layer generator meta data.
 	var theRef = new ActionReference();
 	theRef.putProperty(classProperty, propGeneratorSettings ); //property needs to come first
-	theRef.putEnumerated(classLayer, typeOrdinal, enumTarget); //use classDocument for the document```
+	theRef.putEnumerated(classLayer, typeOrdinal, enumTarget); //use classDocument for the document
 
 	//these are the generator settings
 	var generatorSettingsDesc = new ActionDescriptor();
-	generatorSettingsDesc(propBla,true); //an arbitrary setting that we want to change/add```
+	generatorSettingsDesc(propBla,true); //an arbitrary setting that we want to change/add
 
 	//execute the set action setting the descriptor into the property reference
 	var setDescriptor = new ActionDescriptor();
