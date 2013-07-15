@@ -7,7 +7,7 @@ You can request a specific JSON version for those APIs by specifying "version" =
 
 ## The Generator JSON format
 
-```
+```javascript
 {
   "timeStamp": 1370051898.075,  //time since last edit or save, seconds since 1970
   "version": "0.2.0",  //sem ver (http://semver.org) will be 1.0.0 on release
@@ -142,11 +142,11 @@ You can request a specific JSON version for those APIs by specifying "version" =
 
 This is the actual output of sendDocumentInfoToNetworkClient for this sample PSD, Shapes.psd
 
- ![Shapes.psd](images/Shapes.psd)
+ [Shapes.psd](images/Shapes.psd)
 
 which contains all the various layer types and attributes expressed by the JSON format.
 
-```
+```javascript
 {
   "bounds": {
     "bottom": 360, 
