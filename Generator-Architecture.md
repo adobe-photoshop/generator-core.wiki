@@ -1,6 +1,7 @@
 ### Status
 
-The current state of this document is the result of a 07/11/2013 meeting between Tim Riot, Dennis Kehrig, and Joel Brandt.
+* [07/16/13] Second draft, edited by Joel Brandt after a few meetings with Seetha and a review by Tom McRae
+* [07/11/13] First draft, written by Dennis Kehrig and Joel Brandt, as a result of a meeting between Tim Riot, Dennis Kehrig, and Joel Brandt.
 
 ### Overview
 
@@ -15,6 +16,8 @@ The built-in Generator core will run in a Node process that is exec'ed by Photos
 Besides the built-in, pipe-based Generator, multiple other Generators can connect via TCP/IP at the same time without stopping other existing Generator processes from running. This is is intended to support two workflows: 1.) third-party development of new plug-ins, and 2.) running of plug-ins from the command line as part of "build processes" for Web designers and developers.
 
 Allowing multiple Generators is necessary because some plug-ins may require a newer version of Generator (or the Node runtime) to run. At the same time, built-in plug-ins may be incompatible with the new version of Generator. It would be confusing to the user if built-in features went away because of an external event, and it would be frustrating to the user if they could not use both built-in and third-party features at the same time. Moreover, we cannot _prevent_ users from creating multiple _external_ Generator processes (because KVLR supports multiple connections). So, it is beneficial to support it explicitly.
+
+**Multiple Generators are allowed to be connected at the same time.** Connecting a new Generator does **not** disconnect (or affect) any other Generator connections. Each Generator connection has its own section in the "File > Generate" menu (as described below).
 
 ### Plug-Ins
 
@@ -44,15 +47,17 @@ Plug-ins that _ship with_ photoshop will contain a generator.jsx file that is re
 
 The built-in generator will communicate over pipes (where the FDs/names of those pipes are passed on the command line). All other generator processes will communicate over TCP sockets (so the user must enable remote connections). Thus, all Generator processes will be in 1:1 correspondence with a KVLR connection (either pipe-based or socket-based).
 
-After a Generator process starts up, it will send a command to Photoshop to say that it is a generator process. This command is sent after ALL initialization (including menu setup) is done, so that Photoshop knows Generator is fully ready to handle events. (**Open Question:** Is this "nodeConnection" or something new? Shouldn't "networkSubscribeEvent" indicate readiness to receive events? )
+After a Generator process starts up, it will send a command to Photoshop to say that it is fully initialized. This command is sent after ALL initialization (including menu setup) is done, so that Photoshop knows Generator is fully ready to handle events. (**Open Question:** Is this "nodeConnection" or something new? Shouldn't "networkSubscribeEvent" indicate readiness to receive events? )
 
-When Photoshop quits, all registered Generator KVLR connections should be sent a "Photoshop is closing soon" event. (**Open Question:** What is this event? And how do you sign up for it, if needed? )
+For the built-in Generator process, any menu events for the "dummy" menu items (described below) will be buffered until the "fully initialized" message is sent. At this time, PS will send the menu events to Generator.
+
+When Photoshop quits, all registered Generator KVLR connections should be sent a "shutdown" event, and then the KVLR connection should be closed (pipe end or socket close). (**Open Question:** What is this event? And how do you sign up for it, if needed? ). This command should be sent as soon as possible once it is known that Photoshop is exiting. Finally, Photoshop should kill the built-in Generator process if it does not exit normally. (**Open Question:** Ideally, PS would wait for some timeout before killing the process -- I don't know how hard this is to implement.)
 
 ### Enabling/disabling built-in Generator
 
-The state of Generator after shipping Photoshop is considered "undefined" (meaning that the user has not _explicitly_ enabled or disabled Generator). In the "undefined" state, Generator is not running. Other possible states are "disabled" and "enabled". Photoshop will only start Generator automatically in the "enabled" state. The state is persistent across Photoshop restarts.
+The state of the built-in Generator after shipping Photoshop is considered "undefined" (meaning that the user has not _explicitly_ enabled or disabled Generator). In the "undefined" state, Generator is not running. Other possible states are "disabled" and "enabled". Photoshop will only start the built-in Generator automatically in the "enabled" state. The state is persistent across Photoshop restarts.
 
-There are three ways to enable Generator:
+There are three ways to enable the built-in Generator:
 
 1. When Generator is in the "undefined" state, if the user puts anything into the folder for third-party Generator plugins and (re)starts Photoshop, Generator will be automatically enabled. 
 
@@ -60,27 +65,27 @@ There are three ways to enable Generator:
 
 3. Checking "Enable Generator" in the Plug-Ins preferences panel and clicking OK
 
-(**Open Question:** What about launching upon open of a document with generator meta data? )
+~~(**Open Question:** What about launching upon open of a document with generator meta data?)~~ **Decision:** If the built-in Generator is disabled (or in the undefined state), the existence of Generator metadata in an opened document does *not* enable Generator.
 
 When Generator gets enabled, Photoshop launches the built-in Generator. When Photoshop launches and Generator is enabled, the built-in Generator is launched as well.
 
-When shutting down Photoshop, all Generator instances (KVLR connections) should be sent an event to inform them.
+When disabling the built-in Generator, the built-in Generator needs to be terminated. Photoshop should first send a "shutdown" event to Generator (the same event as mentioned in the "shutdown" section above), and wait at least (some timeout) seconds before killing the process if Generator fails to exit on its own. Finally, the "built-in" section of the "File > Generate" menu should be cleared.
 
-When disabling the built-in Generator or shutting down Photoshop, the built-in Generator needs to be terminated. Photoshop should first send an event to Generator (either about it being disabled, or the shutdown event mentioned above), and wait at least one second before killing the process if Generator fails to exit on its own.
+**Note:** The enabled/disabled state of the _built-in_ Generator has no bearing on whether external Generator processes can connect over TCP. Disabling the built-in Generator does *not* close TCP-based Generators. TCP-based Generator processes should be able to add menu items to (their section of) the Generate menu at any time. All that is required for a TCP-based Generator to work is for remote connections to be enabled. 
 
 ### Menus
 
 Every Generator process that is connected to Photoshop will get its own section in the "Generate" menu (with the sections separated by a menu separator bar). In the typical case, there will only be one section (for the built-in Generator) and possibly one section for a Generator that was launched from the command line.
 
-Menu sections will have a 1:1 mapping with KVLR connections (and Generator processes). Whenever a request to add a menu item comes over a KVLR connection, that menu item will be added to the appropriate section. Whenever a menu is picked by the user, that event will ONLY be sent to the matchking KVLR connetion. Finally, when a KVLR connection closes, the menu section for that connection should go away.
+Menu sections will have a 1:1 mapping with KVLR connections (and Generator processes). Whenever a request to add a menu item comes over a KVLR connection, that menu item will be added to the appropriate section. Whenever a menu is picked by the user, that event will ONLY be sent to the matchking KVLR connetion. Finally, when PS observes that a KVLR connection has closed, PS should remove the menu section for that connection. (It is likely that developers will crash TCP-connected Generators during the development process. So, it is ideal if PS handles the cleanup of menus whenever it sees a connection close rather than relying on Generator to remove the menus during its normal shutdown.)
 
 The menu section for the built-in generator will be special in a number of ways:
 
 1. It will always be the first menu section.
 
-2. When the built-in generator is disabled, the menu will _still_ be populated with a "dummy" menu. In this case, Photoshop will use generate.jsx files (which will ONLY exist in the plugins we ship by default) to create menu entries for the built-in features. When one of these menu items is chosen (while the built-in generator is disabled) then the built-in generator will be enabled (and the checkbox checked in preferences), Generator will be started, and the built-in generator process will send the necessary commands to re-create (replace) the "dummy" menu. If the user later disables Generator, then the first menu section will be reset to the "dummy" menus.
+2. When the built-in generator is disabled, the menu will _still_ be populated with a "dummy" menu. In this case, Photoshop will use generate.jsx files (which will ONLY exist in the plugins we ship by default) to create menu entries for the built-in features. When one of these menu items is chosen (while the built-in generator is disabled) then the built-in generator will be enabled (and the checkbox checked in preferences), Generator will be started, and the built-in generator process will send the necessary commands to re-create (replace) the "dummy" menu. ~~If the user later disables Generator, then the first menu section will be reset to the "dummy" menus.~~ To make implementation easier, when a user disables the built-in Generator, the built-in section will be cleared completely and the "dummy" menus will not be re-added during _that execution_ of PS. When PS re-launches, the built-in Generator will then be in the "disabled" state and the dummy menus will be added. 
 
-3. When a "dummy" menu item is chosen Photoshop will cache the menu events until the built-in Generator launched, initialized, and has replaced its menu items. After all of this, the menu events will be sent to that Generator process (KVLR connection)
+3. When a "dummy" menu item is chosen Photoshop will cache the menu events until the built-in Generator launched, initialized, and has replaced its menu items. Generator will send an "initialized" command to PS when it is ready. At that point, the menu events will be sent to that Generator process (KVLR connection)
 
 **Open question:** How do we know when PS can stop caching menu events if the menu event subscription never happens? Can we flush them at some point?  (e.g. the "generator-is-ready" command from above in the init section).  Will there be a timeout?
 
@@ -100,17 +105,19 @@ During such times, the Generator core will (by default) 1. stop forwarding event
 
 Photoshop stores up events until the current PS event/command is done processing.  That currently includes batch actions (actions are a single command). This is (partly) a performance issue, we don't want to be building/diffing for the event messages at every transient change to the document.  We could modify this somewhat (for example, sending events after each action step), but we need to limit the time PS processes event somehow.
 
+Joel says: I think the batching described above is fine (we don't need to change anything). However, we do need to figure out how to add the "GeneratorUnsafe/GeneratorSafe" events. 
+
 ### Localization
 
 The Generator core will provide an API for accessing Photoshop's locale. It will be up to plug-in developers to decide if/how they handle localization for both menus they create and any other UI.
 
-**Open question:** Will the generator.jsx file for "dummy" menus also be used for localization? If so, how does this work?
-
 Any plugin we ship will have its generator.jsx checked into perforce and have localizable strings in $$$/ZString format. They are then picked up by an automated scan of the perforce source tree, and placed in a list for our translators and they build dictionary files we ship with Photoshop. From the above, third party plugins don't use generator.jsx. Their menus will be built by the plugin, and localization happens in whatever fashion the plugin chooses.
+
+**Open question:** How will we insure that the localized text for the dummy menu matches the text that Generator adds at startup. The shipping plugi-ins will need access to the same localized strings that are checked in for the generator.jsx file. 
 
 ### Location of Node executable, convert executable and core generator code
 
-The node executable should be renamed to Generator-node on Mac and Generator-node.exe on Windows, and placed in the same folder as the Photoshop executable. The convert executable should also be in this folder. Generator contains a KVLR command that retrieves the path of the Photoshop executable, so it will use this to find the location of the convert executable.
+The node executable should be renamed to Photoshop-node on Mac and Photoshop-node.exe on Windows, and placed in the same folder as the Photoshop executable. The convert executable should also be in this folder. Generator contains a KVLR command that retrieves the path of the Photoshop executable, so it will use this to find the location of the convert executable.
 
 The generator-core code can go any reasonable place. It might make sense for it NOT to be in the Plug-ins folder. (Maybe just in the "Required" folder in the mac bundle?). It is probably a good idea to *not* put the built-in plugins INSIDE the generator-core folder. This will provide a cleaner separation for node dependencies.
 
