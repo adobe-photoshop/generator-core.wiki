@@ -351,7 +351,7 @@ Subscribe to changes, sends any relevant change info back on subscribing socket/
 
 	//these are the generator settings
 	var generatorSettingsDesc = new ActionDescriptor();
-	generatorSettingsDesc(propBla,true); //an arbitrary setting that we want to change/add
+	generatorSettingsDesc.putBoolean(propBla,true); //an arbitrary setting that we want to change/add
 
 	//execute the set action setting the descriptor into the property reference
 	var setDescriptor = new ActionDescriptor();
