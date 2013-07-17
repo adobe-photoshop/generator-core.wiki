@@ -1,4 +1,4 @@
-##`` Generator
+## Generator
 
 Generator is a javascript plugin that allows users to save layers, layer 
 groups and smart objects as individual GIF, PNG, JPG or SVG. To turn on 
