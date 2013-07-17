@@ -1,4 +1,4 @@
-# Generator
+##`` Generator
 
 Generator is a javascript plugin that allows users to save layers, layer 
 groups and smart objects as individual GIF, PNG, JPG or SVG. To turn on 
@@ -27,9 +27,9 @@ file name to the layer name (ex: foo.jg, foo.gif).
 	
 ### 	Examples:
 	
-*  200% monkey.png, monkey.png - produces a 2x and 1x asset.
-*  pogo.jpg10 - produces a 1x asset with max quality.
-*  400% tuning_fork.png, 250px x 250px tuning_fork.jpg40% - produces a 4x asset and custom scaled asset with jpg compression.
+*  `200% monkey.png, monkey.png` - produces a 2x and 1x asset.
+*  `pogo.jpg10` - produces a 1x asset with max quality.
+*  `400% tuning_fork.png, 250px x 250px tuning_fork.jpg40%` - produces a 4x asset and custom scaled asset with jpg compression.
 
 ## Saving Files
 Generated assets will be saved in one of two places. For saved Photoshop files, 
