@@ -1,5 +1,6 @@
 ### Status
 
+* [07/20/13] Third draft, edited by Joel Brandt after architecture review with Russell, Seetha, and T-bone. Major change is removal of any tasks related to "unsafe times" to use Generator
 * [07/16/13] Second draft, edited by Joel Brandt after a few meetings with Seetha and a review by Tom McRae
 * [07/11/13] First draft, written by Dennis Kehrig and Joel Brandt, as a result of a meeting between Tim Riot, Dennis Kehrig, and Joel Brandt.
 
@@ -97,15 +98,17 @@ Photoshop does not check or uncheck any menu items by itself. If the user select
 
 ### Potentially bad interaction with other PS features
 
-Since Photoshop has no way of knowing when Generator plug-ins are done handling any event or state change, they should not perform any actions during batch processes (and possibly in other situations). For this to work, Photoshop needs to send an event to running Generator instances before and after such times. For example, we could have a "GeneratorUnsafe" and "GeneratorSafe" KVLR event.
+**Decision:** KVLR currently batches all events during "actions" inside Photoshop. So, this should be the way that "bad times to use Generator" are mitigated. We might have bugs around this, but we are not going to implement any "GeneratorSafe"/"GeneratorUnsafe" events at this time.
 
-**Open question:** What are all of the situations where we need to send GeneratorUnsafe/GeneratorSafe events? Batch processing is one.
+~~Since Photoshop has no way of knowing when Generator plug-ins are done handling any event or state change, they should not perform any actions during batch processes (and possibly in other situations). For this to work, Photoshop needs to send an event to running Generator instances before and after such times. For example, we could have a "GeneratorUnsafe" and "GeneratorSafe" KVLR event.~~
 
-During such times, the Generator core will (by default) 1. stop forwarding events from the core to any plug-ins and 2. will return errors to any plug-ins that request to send commands to Photoshop. Plug-ins will be notified about the suspension, allowing them to stop ongoing operations. Afterwards, they will be told to again reset their state. This is necessary since batch operations may have modified the document in the mean time. It will be possible for plugins to explicitly request that they receive events and are able to send commands during "GeneratorUnsafe" times. (For example, this might be useful to create a generator plugin that simply logs everything that happens in Photoshop.)
+~~Open question: What are all of the situations where we need to send GeneratorUnsafe/GeneratorSafe events? Batch processing is one.~~
 
-Photoshop stores up events until the current PS event/command is done processing.  That currently includes batch actions (actions are a single command). This is (partly) a performance issue, we don't want to be building/diffing for the event messages at every transient change to the document.  We could modify this somewhat (for example, sending events after each action step), but we need to limit the time PS processes event somehow.
+~~During such times, the Generator core will (by default) 1. stop forwarding events from the core to any plug-ins and 2. will return errors to any plug-ins that request to send commands to Photoshop. Plug-ins will be notified about the suspension, allowing them to stop ongoing operations. Afterwards, they will be told to again reset their state. This is necessary since batch operations may have modified the document in the mean time. It will be possible for plugins to explicitly request that they receive events and are able to send commands during "GeneratorUnsafe" times. (For example, this might be useful to create a generator plugin that simply logs everything that happens in Photoshop.)~~
 
-Joel says: I think the batching described above is fine (we don't need to change anything). However, we do need to figure out how to add the "GeneratorUnsafe/GeneratorSafe" events. 
+~~Photoshop stores up events until the current PS event/command is done processing.  That currently includes batch actions (actions are a single command). This is (partly) a performance issue, we don't want to be building/diffing for the event messages at every transient change to the document.  We could modify this somewhat (for example, sending events after each action step), but we need to limit the time PS processes event somehow.~~
+
+~~Joel says: I think the batching described above is fine (we don't need to change anything). However, we do need to figure out how to add the "GeneratorUnsafe/GeneratorSafe" events.~~
 
 ### Localization
 
