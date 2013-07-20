@@ -1,6 +1,6 @@
 ### Status
 
-* [07/20/13] Third draft, edited by Joel Brandt after architecture review with Russell, Seetha, and T-bone. Major change is removal of any tasks related to "unsafe times" to use Generator
+* [07/20/13] Third draft, edited by Joel Brandt after architecture review with Russell, Seetha, and T-bone. Major change is removal of any tasks related to "unsafe times" to use Generator. Also clarified the "node initialized" events.
 * [07/16/13] Second draft, edited by Joel Brandt after a few meetings with Seetha and a review by Tom McRae
 * [07/11/13] First draft, written by Dennis Kehrig and Joel Brandt, as a result of a meeting between Tim Riot, Dennis Kehrig, and Joel Brandt.
 
@@ -48,7 +48,9 @@ Plug-ins that _ship with_ photoshop will contain a generator.jsx file that is re
 
 The built-in generator will communicate over pipes (where the FDs/names of those pipes are passed on the command line). All other generator processes will communicate over TCP sockets (so the user must enable remote connections). Thus, all Generator processes will be in 1:1 correspondence with a KVLR connection (either pipe-based or socket-based).
 
-After a Generator process starts up, it will send a command to Photoshop to say that it is fully initialized. This command is sent after ALL initialization (including menu setup) is done, so that Photoshop knows Generator is fully ready to handle events. (**Open Question:** Is this "nodeConnection" or something new? Shouldn't "networkSubscribeEvent" indicate readiness to receive events? )
+After a Generator process starts up, it will send a command to Photoshop to say that it is fully initialized. This command is sent after ALL initialization (including menu setup) is done, so that Photoshop knows Generator is fully ready to handle events. **Decision:** We will use the "nodeConnection" event for this. It is okay if PS sends some events before receiving this. (E.g. Generator will register for menu events before sending this, and it is okay if PS sends those menu events.) ~~(**Open Question:** Is this "nodeConnection" or something new? Shouldn't "networkSubscribeEvent" indicate readiness to receive events? )~~
+
+The "nodeConnection" command will initially be a "no-op" on the PS side, but we might use it in the future to know if/when the built-in Generator process thinks it's fully working. One future use: If PS doesn't get this in some amount of time (e.g. 5 seconds), it can then display an error message to the user saying something is broken. **Open Question:** Is this something we should implement for v1.0? Joel votes yes.
 
 For the built-in Generator process, any menu events for the "dummy" menu items (described below) will be buffered until the "fully initialized" message is sent. At this time, PS will send the menu events to Generator.
 
