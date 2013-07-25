@@ -343,6 +343,7 @@ Subscribe to changes, sends any relevant change info back on subscribing socket/
 	var propBla = stringIDToTypeID("bla");
 	var keyTo = charIDToTypeID( 'T   ' );
 	var actionSet = charIDToTypeID( "setd" );
+	var actionGet = charIDToTypeID( "getd" );
 
 	//set the layer generator meta data.
 	var theRef = new ActionReference();
@@ -369,14 +370,9 @@ Subscribe to changes, sends any relevant change info back on subscribing socket/
 
 If you specify a "property" key in the executable action descriptor (the one you give to executeAction, not the descriptor for the metadata settings) , it should just get/set generatorSettings->property. So you can specify the plugin name as property to scope the access to a particular plugin's settings.
 
-    var classDocument = charIDToTypeID('Dcmn');
-    var propGeneratorSettings = stringIDToTypeID("generatorSettings");
-    var propBla = stringIDToTypeID("bla");
+ Setting plug-in specific generator settings
 
-    var theRef = new ActionReference();
-    //NOTE: property needs to be defined first in ref or it won't work.
-    theRef.putProperty(classProperty, propGeneratorSettings);
-    theRef.putEnumerated(classDocument, typeOrdinal, enumTarget);
+    /// (build a reference to the document or layer, theRef, as above) 
 
     var pluginSpecificDescriptor = new ActionDescriptor();
     pluginSpecificDescriptor.putBoolean(propBla,true); //whatever your plugin settings need to be.
@@ -390,6 +386,16 @@ If you specify a "property" key in the executable action descriptor (the one you
     setDescriptor.putString( stringIDToTypeID( "property" ),"myAwesomePluginName"); 
 
     executeAction( actionSet, setDescriptor, DialogModes.NO );
+
+ Getting plug-in specific generator settings
+
+    /// (build a reference to the document or layer, theRef, as above) 
+
+    var getDescriptor = new ActionDescriptor();
+    getDescriptor.putReference(propNull,theRef);
+    getDescriptor.putString( stringIDToTypeID( "property" ),"myAwesomePluginName"); 
+
+    executeAction( actionGet, getDescriptor, DialogModes.NO );
 
 ## Reply formats
 
