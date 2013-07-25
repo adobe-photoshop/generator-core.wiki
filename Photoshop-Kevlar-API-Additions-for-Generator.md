@@ -367,6 +367,30 @@ Subscribe to changes, sends any relevant change info back on subscribing socket/
 	var desc = executeActionGet(theRef);
 
 
+If you specify a "property" key in the executable action descriptor (the one you give to executeAction, not the descriptor for the metadata settings) , it should just get/set generatorSettings->property. So you can specify the plugin name as property to scope the access to a particular plugin's settings.
+
+    var classDocument = charIDToTypeID('Dcmn');
+    var propGeneratorSettings = stringIDToTypeID("generatorSettings");
+    var propBla = stringIDToTypeID("bla");
+
+    var theRef = new ActionReference();
+    //NOTE: property needs to be defined first in ref or it won't work.
+    theRef.putProperty(classProperty, propGeneratorSettings);
+    theRef.putEnumerated(classDocument, typeOrdinal, enumTarget);
+
+    var pluginSpecificDescriptor = new ActionDescriptor();
+    pluginSpecificDescriptor.putBoolean(propBla,true); //whatever your plugin settings need to be.
+
+    var setDescriptor = new ActionDescriptor();
+    setDescriptor.putReference(propNull,theRef);
+    setDescriptor.putObject(keyTo,classNull,desc);
+
+    /// put pluginSpecificDescriptor into "myAwesomePluginName" key within generator settings.
+
+    setDescriptor.putString( stringIDToTypeID( "property" ),"myAwesomePluginName"); 
+
+    executeAction( actionSet, setDescriptor, DialogModes.NO );
+
 ## Reply formats
 
 Replies to the above APIs are returned on the same socket as the JavaScript request. This is the unencrypted version, numbers are in network byte order
