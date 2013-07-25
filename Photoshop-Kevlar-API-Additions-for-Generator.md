@@ -269,6 +269,13 @@ Subscribe to changes, sends any relevant change info back on subscribing socket/
 
  The maximum size returned by PS is 2 GB, if you have a smart object bigger than 2 GB, you need to use the position/size format. To return chunks, or the path format to write it to a temp file. Document stream/attributes are returned as a FileStream Reply  (see below)
 
+## sendJSONToNetworkClient
+
+ Return JSON representation of an arbitrary action descriptor.
+
+	var idNS = stringIDToTypeID( "sendJSONToNetworkClient" );
+	executeAction( idNS, anyDescriptor, DialogModes.NO );
+
 ## nodeConnection
 
  Declare current Kevlar connection to be a generator connection. This is used by Photoshop to decide whether to launch generator, and whether to send shutdown notifications)
