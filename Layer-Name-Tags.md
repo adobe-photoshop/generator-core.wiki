@@ -1,6 +1,6 @@
 ## Generator
 
-Generator is a javascript plugin that allows users to save layers, layer 
+Generator is a JavaScript plugin that allows users to save layers, layer 
 groups and smart objects as individual GIF, PNG, JPG or SVG. To turn on 
 Generator, go to Prefs/Plugins and check the Generator setting, this 
 launches the Generator plug in that runs in the background. The next step 
