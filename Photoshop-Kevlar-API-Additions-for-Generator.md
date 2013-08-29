@@ -330,11 +330,12 @@ Subscribe to changes, sends any relevant change info back on subscribing socket/
  There is a special property, "generatorSettings" on the layer Extendscript object (accessible by a layer/property reference) that is used to store an arbitrary descriptor for generator (plugin) settings.  There is a per-document "generatorSettings" descriptor, and a per layer "generatorSettings" descriptor that is saved/restored with the document.
  This descriptor is also reported by imageChanged and sendDocumentInfoToClient as "generatorSettings":{…}
 
- It's a good idea to use your plugin name as an object container for your settings so you don't stomp on other plugin's settings.
+If you specify a "property" key in the executable action descriptor (the one you give to executeAction, not the descriptor for the metadata settings) , it should just get/set generatorSettings->property. So you can specify the plugin name as property to scope the access to a particular plugin's settings.  It's a good idea to use your plugin name as an object container for your settings so you don't stomp on other plugin's settings.
 	
  "generatorSettings" can be both read and written via a property reference.
 
  The "json" property is a way to access the JSON format used by sendDocumentStreamToNetworkClient as an Extendscript object (so you can operate on the data without sending it to/from generator. "json" is read-only
+
 
  Setting the generator settings on a layer
       	
@@ -345,68 +346,83 @@ Subscribe to changes, sends any relevant change info back on subscribing socket/
 	var enumTarget = charIDToTypeID('Trgt');
 	var classDocument = charIDToTypeID('Dcmn');
 	var classLayer = charIDToTypeID('Lyr ');
+	var propProperty = stringIDToTypeID("property");
 	var propGeneratorSettings = stringIDToTypeID("generatorSettings");
-	var propJSON = stringIDToTypeID("json");
-	var propBla = stringIDToTypeID("bla");
+	var strMySettings = "mySettings"; //unique name for your settings/plugin
+	var propMyBoolProperty = stringIDToTypeID("myBoolProperty"); //unique name for the setting 
+	var propMyStringProperty = stringIDToTypeID("myStringProperty"); //unique name for the setting 
+
 	var keyTo = charIDToTypeID( 'T   ' );
 	var actionSet = charIDToTypeID( "setd" );
-	var actionGet = charIDToTypeID( "getd" );
 
-	//set the layer generator meta data.
+		//Make a property reference to generator settings for active layer.
+		//(use classDocument for the active document)
+		//NOTE: putProperty needs to come before putEnumerated
+	
 	var theRef = new ActionReference();
-	theRef.putProperty(classProperty, propGeneratorSettings ); //property needs to come first
-	theRef.putEnumerated(classLayer, typeOrdinal, enumTarget); //use classDocument for the document
+	theRef.putProperty(classProperty, propGeneratorSettings );
+	theRef.putEnumerated(classLayer, typeOrdinal, enumTarget);
 
-	//these are the generator settings
-	var generatorSettingsDesc = new ActionDescriptor();
-	generatorSettingsDesc.putBoolean(propBla,true); //an arbitrary setting that we want to change/add
+		//Build descriptor for your plugin settings, with 2 example settings, a boolean and a string
+		
+	var mySettingsDesc = new ActionDescriptor();
+	mySettingsDesc.putBoolean(propMyBoolProperty,true);
+	mySettingsDesc.putString(propMyStringProperty,"aStringProperty");
 
-	//execute the set action setting the descriptor into the property reference
+		//Execute the set action, setting the descriptor into the property reference,
+		//setting just the plugin's settings (propProperty == strMySettings)
+	
 	var setDescriptor = new ActionDescriptor();
 	setDescriptor.putReference(propNull,theRef);
-	setDescriptor.putObject(keyTo,classNull,generatorSettingsDesc);
+	setDescriptor.putObject(keyTo,classNull,mySettingsDesc);
+	setDescriptor.putString(propProperty, strMySettings);
 	executeAction( actionSet, setDescriptor, DialogModes.NO );
 
  Getting the generator settings on a layer
 
-	theRef = new ActionReference();
-	theRef.putProperty(classProperty, propGeneratorSettings ); //property needs to come first, use propJSON to get the json property
-	theRef.putEnumerated(classLayer, typeOrdinal, enumTarget); //use classDocument for the document
-	var desc = executeActionGet(theRef);
+	var classProperty = charIDToTypeID('Prpr');
+	var propNull = charIDToTypeID( 'null' );
+	var classNull = charIDToTypeID( 'null' );
+	var typeOrdinal = charIDToTypeID('Ordn');
+	var enumTarget = charIDToTypeID('Trgt');
+	var classDocument = charIDToTypeID('Dcmn');
+	var classLayer = charIDToTypeID('Lyr ');
+	var propProperty = stringIDToTypeID("property");
+	var propGeneratorSettings = stringIDToTypeID("generatorSettings");
+	var propBla = stringIDToTypeID("bla");
+	var strMySettings = "mySettings"; //unique name for your settings/plugin
+	var propMyBoolProperty = stringIDToTypeID("myBoolProperty"); //unique name for the setting 
+	var propMyStringProperty = stringIDToTypeID("myStringProperty"); //unique name for the setting 
+
+	var actionGet = charIDToTypeID( "getd" );
+
+		//Make a property reference to generator settings for active layer.
+		//(use classDocument for the active document)
+		//NOTE: putProperty needs to come before putEnumerated 
+	
+	var theRef = new ActionReference();
+	theRef.putProperty(classProperty, propGeneratorSettings );
+	theRef.putEnumerated(classLayer, typeOrdinal, enumTarget);
+
+		//Execute the get action, getting the descriptor for the property reference,
+		//getting just the plugin's settings (propProperty == strMySettings)
+	
+	var getDescriptor = new ActionDescriptor();
+	getDescriptor.putReference(propNull,theRef);
+	getDescriptor.putString(propProperty, strMySettings);
+	var actionResult = executeAction( actionGet, getDescriptor, DialogModes.NO );
+
+		//Extract the settings
+	
+	var mySettingsDesc = actionResult.getObjectValue(propGeneratorSettings);
+
+	"propMyBoolProperty: " + mySettingsDesc.getBoolean(propMyBoolProperty) +
+			", propMyStringProperty: " + mySettingsDesc.getString(propMyStringProperty);
 
 
-If you specify a "property" key in the executable action descriptor (the one you give to executeAction, not the descriptor for the metadata settings) , it should just get/set generatorSettings->property. So you can specify the plugin name as property to scope the access to a particular plugin's settings.
+## Message formats
 
- Setting plug-in specific generator settings
-
-    /// (build a reference to the document or layer, theRef, as above) 
-
-    var pluginSpecificDescriptor = new ActionDescriptor();
-    pluginSpecificDescriptor.putBoolean(propBla,true); //whatever your plugin settings need to be.
-
-    var setDescriptor = new ActionDescriptor();
-    setDescriptor.putReference(propNull,theRef);
-    setDescriptor.putObject(keyTo,classNull,desc);
-
-    /// put pluginSpecificDescriptor into "myAwesomePluginName" key within generator settings.
-
-    setDescriptor.putString( stringIDToTypeID( "property" ),"myAwesomePluginName"); 
-
-    executeAction( actionSet, setDescriptor, DialogModes.NO );
-
- Getting plug-in specific generator settings
-
-    /// (build a reference to the document or layer, theRef, as above) 
-
-    var getDescriptor = new ActionDescriptor();
-    getDescriptor.putReference(propNull,theRef);
-    getDescriptor.putString( stringIDToTypeID( "property" ),"myAwesomePluginName"); 
-
-    executeAction( actionGet, getDescriptor, DialogModes.NO );
-
-## Reply formats
-
-Replies to the above APIs are returned on the same socket as the JavaScript request. This is the unencrypted version, numbers are in network byte order
+Replies to the above APIs are returned on the same socket as the JavaScript request in the following format. This is the unencrypted version, numbers are in network byte order
 
 * Protocol version (uint32) This should be 1
 * Transaction id (uint32)
@@ -422,7 +438,7 @@ Replies to the above APIs are returned on the same socket as the JavaScript requ
 	
 * JavaScript = 2
 
-  JavaScript to execute, a result from JavaScript execution, or JSON formatted event
+  JavaScript to execute, a result from JavaScript execution, a JSON formatted event, or a KeepAlive request.
 	
 * Image = 3
 	+ Type (uint32)  either pixmap (1) or jpeg (2)
@@ -451,9 +467,10 @@ Replies to the above APIs are returned on the same socket as the JavaScript requ
 	
 * KeepAlive = 6
 
-  "Yep, still alive"
+  (no data)
   
-  (Tickles the connection)
+  For sending by the client to test the connection.
+  Photoshop should respond with a JavaScript message containing "Yep, still alive"
 	
 * FileStream = 7
 	+ JSON length (uint32)
