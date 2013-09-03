@@ -21,7 +21,7 @@ file name to the layer name (ex: foo.jg, foo.gif).
 ### Currently Supported Tags:
 	
 * PNG - .png(default value: .png32 which is 8 bits for alpha and 24 bits for color), .png8, .png24, .png32
-* JPEG - .jpg(default value: 8), .jpg(1-10), .jpg(1-100%)
+* JPEG - .jpg(default value: 9/90%), .jpg(1-10), .jpg(1-100%)
 * GIF - .gif
 * SCALING - 1-n%, ___px x ___px 
 	
