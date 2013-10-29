@@ -23,4 +23,4 @@ This sample invokes the generator plugin `test`.  An additional parameter (under
         sendJavascript("alert('Got a menu event to respond to, with sample attribute: " + sampleAttr + "');");
     }
 
-Note the reference to `event.generatorMenuChanged.sampleAttribute` to retrieve the additional attribute passed from the script.  A complete set of the ExtendScript and corresponding Generator plugin is here.
+Note the reference to `event.generatorMenuChanged.sampleAttribute` to retrieve the additional attribute passed from the script.  A complete set of the ExtendScript and corresponding Generator plugin is here (repo TBD).
