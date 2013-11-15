@@ -276,15 +276,6 @@ Subscribe to changes, sends any relevant change info back on subscribing socket/
 	var idNS = stringIDToTypeID( "sendJSONToNetworkClient" );
 	executeAction( idNS, anyDescriptor, DialogModes.NO );
 
-## nodeConnection
-
- Declare current Kevlar connection to be a generator connection. This is used by Photoshop to decide whether to launch generator, and whether to send shutdown notifications)
-
-	var idNS = stringIDToTypeID( "nodeConnection" );
-	var desc1 = new ActionDescriptor();
-	executeAction( idNS, desc1, DialogModes.NO );
-
-
 ## nodeMenuInitialize
 
  Add generator menu items 
