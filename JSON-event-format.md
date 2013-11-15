@@ -1,5 +1,8 @@
 This JSON format is used by the following Kevlar APIs
-* networkEventSubscribe ("imageChanged", "generatorDocumentActivated" and "generatorMenuChanged" event notification)
+* networkEventSubscribe for the following event notifications:
+  * "imageChanged"
+  * "generatorDocumentActivated"
+  * "generatorMenuChanged"
 * sendLayerShapeToNetworkClient
 * sendDocumentInfoToNetworkClient
 
@@ -12,16 +15,16 @@ JSON format changes from 1.0.0 (Photoshop 14.1) to 1.1.0 (Photshop 14.2)
 
 sendDocumentInfoToNetworkClient and imageChanged:
 
-"version" changed from "1.0.0" to "1.1.0"
-added "count" to top level document object
-added "selection" to top level document object (array of selected layer ids)
-added "enabled" to "mask" : {} in layer object (defaults to true)
-added "placedID" entry in "placed":[] array items
+* "version" changed from "1.0.0" to "1.1.0"
+* added "count" to top level document object
+* added "selection" to top level document object (array of selected layer ids)
+* added "enabled" to "mask" : {} in layer object (defaults to true)
+* added "placedID" entry in "placed":[] array items
 
 imageChanged only:
 
-added "layersAdjusted" to layer object
-added "clipGroup" to layer object
+* added "layersAdjusted" to layer object
+* added "clipGroup" to layer object
 
 
 ## The Generator JSON format
@@ -52,7 +55,6 @@ added "clipGroup" to layer object
 }
 
 //a comp object:
-
   {
       "id": 48804065,  //id and name for comp
       "name": "Orig", 
@@ -68,11 +70,8 @@ added "clipGroup" to layer object
 	"added" : true, //comp was added
 	"removed" : true /comp was removed
     }, 
-```
 
 //a layer object:
-
-```javascript
   {
 	"id": 20, 
 	"index": 9,  //only specified when order changes in imageChanged, or sendDocumentInfoToNetworkClient
@@ -100,57 +99,59 @@ added "clipGroup" to layer object
 	 	},
 	 
 	"adjustment" : { }, //if type is adjustmentLayer
-	"pixels" : true/false, //true if type is layer (you can write to the pixels), also true in change message if pixels were changed
+	"pixels" : true, //true if type is layer (you can write to the pixels), also true in change message if pixels were changed
 
 	"transform" : {"xx":xx, "xy":xy, "yx":yx, "yy":yy, "tx":tx, "ty":ty },  //was layerChangedTransform and an array of floats
 	"mask" : {
-		 "bounds" : { "bottom":bottom, "left":left, "right":right , "top":top }
-		 "extendWithWhite" : true/false
-		 "enabled: true/false // new for 14.2
+		 "bounds" : { "bottom":bottom, "left":left, "right":right , "top":top },
+		 "extendWithWhite" : true, //mask includes area outside bounds
+		 "enabled: true // new for 14.2, defaults to true
 		  }
 
 	"path" :   // /pathClass descriptor
 			// For /point in /pathPoint is {"x":x, "y":y} and pixels unit, /smooth is true by default
 		{
-		"defaultFill": true/false
+		"defaultFill": false //defaults to all filled, default is false
 		"pathComponents": [
 			{
-			"shapeOperation": "add"/"subtract"/"intersect"/"xor"
-			"windingFill": true/false
+			"shapeOperation": "add", //valid values are "add"/"subtract"/"intersect"/"xor"
+			"windingFill": true //non-zero-winding (true) or even-odd fill (false)
 			"subpathListKey" : [
 				{
-				closedSubpath: true/false,
+				closedSubpath: true, //close sub path before filling
 				points: [
 					{
 					"forward" : {"x":x, "y":y},
 					"backward": {"x":x, "y":y},
 					"anchor": {"x":x, "y":y},
-					"smooth": true/false
+					"smooth": true
 					},
-					...
+
+					//etc.
 					]
 				},
-				...
+				//etc.
 				]
 			},
-			...	
+			//etc.
 			]
 		},
  
 	"strokeStyle": {   //a /strokeStyle descriptor (see UActionsTerminology.r)
-		"strokeEnabled": true/false,
-		"/fillEnabled": true/false,
+		"strokeEnabled": true, //stroke the path
+		"fillEnabled": true, //fill the path
 		"strokeStyleBlendMode": blendmode,
-		"strokeStyleOpacity": 0.0-100.0,
-		"strokeStyleLineCapType": "strokeStyleButtCap"/"strokeStyleRoundCap"/"strokeStyleSquareCap",
-		"strokeStyleLineJoinType": "strokeStyleBevelJoin"/"strokeStyleMiterJoin"/"strokeStyleRoundJoin",
-		"strokeStyleLineAlignment": "strokeStyleAlignOutside"/"strokeStyleAlignInside"/"strokeStyleAlignCenter",
+		"strokeStyleOpacity": 100.0, //0-100
+		"strokeStyleLineCapType": "strokeStyleButtCap", // "strokeStyleButtCap"/"strokeStyleRoundCap"/"strokeStyleSquareCap"
+		"strokeStyleLineJoinType": "strokeStyleBevelJoin", //"strokeStyleBevelJoin"/"strokeStyleMiterJoin"/"strokeStyleRoundJoin"
+		"strokeStyleLineAlignment":  "strokeStyleAlignCenter", 
+//"strokeStyleAlignOutside"/"strokeStyleAlignInside"/"strokeStyleAlignCenter"
 		"strokeStyleMiterLimit": miterlimit,
 		"strokeStyleLineWidth: width,
 		"strokeStyleLineDashOffset: dashoffset,
-		"strokeStyleLineDashSet": [dash1, gap1, dash2, gap2, etc.]"
-		"strokeStyleScaleLock": true/false,"
-		"strokeStyleStrokeAdjust": true/false, 
+		"strokeStyleLineDashSet": [dash1, gap1, dash2, gap2, dashn, gapn]"
+		"strokeStyleScaleLock": true, //snap to integer coords before drawing
+		"strokeStyleStrokeAdjust": true, //snap to integer coords before drawing
 		"strokeStyleContentType" : {
 				//same format as "fill" above
 			}
@@ -186,7 +187,6 @@ added "clipGroup" to layer object
     }, 
     
 //A "placed" object
-
     {
     //... document entries for the smart object document
 	  "timeStamp": 1370051898.075,  //time since last edit or save, seconds since 1970
@@ -215,9 +215,9 @@ added "clipGroup" to layer object
 ```
 ## Sample Document and JSON
 
-This is the actual output of sendDocumentInfoToNetworkClient for this sample PSD, Shapes.psd
-This is version 1.1.0 format used in Photoshop 14.2
+(This is the new version 1.1.0 format used in Photoshop 14.2, see above for differences with 1.0.0/14.1)
 
+Actual output of sendDocumentInfoToNetworkClient for the sample PSD,
 
  [Shapes.psd](images/Shapes.psd)
 
