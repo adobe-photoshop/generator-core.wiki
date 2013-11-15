@@ -35,9 +35,9 @@ imageChanged only:
   "count": 999,  //number of changes since document was last opened, new for 14.2
   "version": "1.1.0",  //sem ver (http://semver.org)  1.0.0 in Photoshop 14.1, 1.1.0 in Photoshop 14.2
   "id": 1123, //document id
-  "file": "Shapes.psd",  //any associated saved file for the doc
-  "globalLight": { "altitude": 30, "angle": 120  },
-  "bounds": {  "bottom": 360, "left": 0, "right": 504, "top": 0  },
+  "file": "Shapes.psd",  //full path of the saved file for the doc, or the document title if unsaved.
+  "globalLight": { "altitude": 30, "angle": 120  }, //fx lighting angles
+  "bounds": {  "bottom": 360, "left": 0, "right": 504, "top": 0  }, //canvas bounds
   "resolution": 300, //resolution in dpi
   "comps": [ … ],  //an array of comp objects
   "layers": [ … ] ,  //an array of layer objects
@@ -50,14 +50,14 @@ imageChanged only:
 	"active" : true //image became active
 
   "generatorSettings": {...}  //generator meta data, saved with document
-  "selection": [ … ], //an array of selected layer ids, new for 14.2
+  "selection": [ … ], //an array of any selected layer ids, new for 14.2
 
 }
 
 //a comp object:
   {
-      "id": 48804065,  //id and name for comp
-      "name": "Orig", 
+      "id": 48804065,  //comp id
+      "name": "Orig", //comp name
 
       "applied": true,  //true, if this is the applied comp, defaults to false
 
@@ -80,13 +80,13 @@ imageChanged only:
 	"type": "layerSection", // "layerSection"/"layer"/"shapeLayer"/"textLayer"/"adjustmentLayer"/"smartObjectLayer"/"backgroundLayer"
 	"visible": true
 	"protection": { "all": true },  //layer locking
-	"blendOptions": { "mode": "passThrough" }, //blending attributes /blendOptions descriptor (see UActionsTerminology.r)
+	"blendOptions": { "mode": "passThrough" }, //blending attributes /blendOptions descriptor. See Photoshop SDK, and sample output below for additional entries
 
 	//depending on "type"
 	"smartObject": { … },   //placed document
-	"layerEffects": { … },   // a /layerEffects descriptor (see UActionsTerminology.r)
+	"layerEffects": { … },   // a /layerEffects descriptor. See Photoshop SDK, and sample output below for additional entries
 	"layers": [ ], //array of member layer objects, if "type" is "layerSection"
-	"text" : { },   //text object, if type is textLayer
+	"text" : { },   //text object, if type is textLayer, see sample output for additional entries
 	"fill" :   //shape layer fill content, if "type" is "shapeLayer"
 	 	{
 		"class": "solidColorLayer", //varies on fill type solidColorLayer/gradientLayer/patternLayer
@@ -98,7 +98,7 @@ imageChanged only:
 
 	 	},
 	 
-	"adjustment" : { }, //if type is adjustmentLayer
+	"adjustment" : { }, //if type is adjustmentLayer, contains adjustor parameters
 	"pixels" : true, //true if type is layer (you can write to the pixels), also true in change message if pixels were changed
 
 	"transform" : {"xx":xx, "xy":xy, "yx":yx, "yy":yy, "tx":tx, "ty":ty },  //was layerChangedTransform and an array of floats
