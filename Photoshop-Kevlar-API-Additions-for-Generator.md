@@ -299,20 +299,69 @@ Subscribe to changes, sends any relevant change info back on subscribing socket/
 	var desc1 = new ActionDescriptor();
 	desc1.putInteger( stringIDToTypeID( "documentID" ), docID ); //optional document id, uses active doc if not specified
 
-	desc1.putBoolean( stringIDToTypeID( "compInfo" ), sendCompInfo );  //these default to true if none specified
-	desc1.putBoolean( stringIDToTypeID( "imageInfo" ), sendImageInfo ); //specify which info to send (image-wide, layer-specific, comp-specific)
+	//optional compInfo/imageInfo/layerInfo. 
+	//specify which info to send (image-specific, layer-specific, comp-specific)
+	//If none of these is specified, all three default to true
+	//otherwise it just returns the true values
+
+	desc1.putBoolean( stringIDToTypeID( "compInfo" ), sendCompInfo );
+	desc1.putBoolean( stringIDToTypeID( "imageInfo" ), sendImageInfo ); 
 	desc1.putBoolean( stringIDToTypeID( "layerInfo" ), sendLayerInfo );
 
-	desc1.putBoolean( stringIDToTypeID( "expandSmartObjects" ), expandSmartObjects ); //recurse into placed (smart object) documents
-	desc1.putBoolean( stringIDToTypeID( "getTextStyles" ), getTextStyles ); //get text/style info for text layers
-	desc1.putBoolean( stringIDToTypeID( "selectedLayers" ), selectedLayers ); //only get info for the selected layers
-	desc1.putBoolean( stringIDToTypeID( "getCompSettings" ), getCompSettings ); //send actual layer settings in comps
+	//optional whichInfo: allows even more specificity of the info returned
+	//generally follows format of the returned info (see JSON info format)
 
-	desc1.putInteger( stringIDToTypeID( "documentID" ), docID ); //optional document id, uses active doc if not specified
-	desc1.putInteger( stringIDToTypeID( "width" ), thumbWidth );
-	desc1.putInteger( stringIDToTypeID( "height" ), thumbHeight );
-	desc1.putInteger( stringIDToTypeID( "format" ), formatIndex ); //1 is JPEG, 2 is pixmap (uncompressed w/ transparency)
-	desc1.putString( stringIDToTypeID( "version" ), "1.0.0" ); //format version. only 1.0.0 will be supported at release
+	var whichInfoDesc = new ActionDescriptor();
+	var layerInfoDesc = new ActionDescriptor();
+
+	//Specify which info to get.  Add true for each param from JSON layer object you want
+	//allInfo gets everything
+	layerInfoDesc.putBoolean( stringIDToTypeID( "text" ), true ); 
+	layerInfoDesc.putBoolean( stringIDToTypeID( "path" ), true ); 
+	//-or-
+	layerInfoDesc.putBoolean( stringIDToTypeID( "allInfo" ), true ); 
+
+	//Specify the layer or layers
+
+	layerInfoDesc.putInteger( stringIDToTypeID( "layerID" ), layerID ); 
+	//-or-
+	layerInfoDesc.putBoolean( stringIDToTypeID( "selectedLayers" ), true ); 
+	//-or-
+	layerInfoDesc.putInteger( stringIDToTypeID( "firstLayer" ), firstLayerIndex ); 
+	layerInfoDesc.putInteger( stringIDToTypeID( "lastLayer" ), lastLayerIndex ); 
+
+	whichInfoDesc.putObject( stringIDToTypeID( "layers" ), layerInfoDesc );
+
+	//image-wide params to get go into  whichInfo
+	desc1.putBoolean( stringIDToTypeID( "size" ), true );
+
+	desc1.putObject( stringIDToTypeID( "whichInfo" ), whichInfoDesc );
+
+
+	//optional, selectedLayers
+	//only get info for the selected layers (default to false)
+ 
+	desc1.putBoolean( stringIDToTypeID( "selectedLayers" ), selectedLayers );
+
+	//optional boolean switches for more info (these all default to false):
+
+	//expandSmartObjects: recurse into placed (smart object) documents, return doc info for all smart object (placed) documents
+	desc1.putBoolean( stringIDToTypeID( "expandSmartObjects" ), expandSmartObjects ); 
+
+	//getTextStyles: get limited text/style info for text layers, return in "text" param of layer info
+	desc1.putBoolean( stringIDToTypeID( "getTextStyles" ), getTextStyles );
+
+	//getFullTextStyles: get all text/style info for text layers, return in "text" param of layer info, can be rather verbose
+	desc1.putBoolean( stringIDToTypeID( "getFullTextStyles" ), getFullTextStyles ); //get all text/style info for text layers 
+
+	//getPathData: return path data for shape layers (same data/format as sendLayerShapeToNetworkClient)
+	desc1.putBoolean( stringIDToTypeID( "getPathData" ), getPathData );
+
+	//getCompLayerSettings: send actual layer settings in comps (not just the comp ids/useVisibility/usePosition/useAppearance)
+	desc1.putBoolean( stringIDToTypeID( "getCompLayerSettings" ), getCompLayerSettings ); 
+
+	//getDefaultLayerFX (PS 14.2 and later): send all fx settings for enabled fx, even if they match the defaults
+	desc1.putBoolean( stringIDToTypeID( "getDefaultLayerFX" ), getDefaultLayerFX );
 
 	executeAction( idNS, desc1, DialogModes.NO );
 
