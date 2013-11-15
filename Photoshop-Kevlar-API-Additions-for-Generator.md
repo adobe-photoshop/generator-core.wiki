@@ -92,7 +92,6 @@ Subscribe to changes, sends any relevant change info back on subscribing socket/
  The thumbnail pixels are returned as message type Image in the requested format
 
 
-
 ## sendLayerThumbnailToNetworkClient
 
  Send a thumbnail of layer composite, or a range of layers, with optional settings/transform applied
@@ -104,6 +103,7 @@ Subscribe to changes, sends any relevant change info back on subscribing socket/
 	desc1.putInteger( stringIDToTypeID( "height" ), maxThumbHeight );
 	desc1.putInteger( stringIDToTypeID( "format" ), 2 ); //only 2 == pixmap is supported for now
 
+	//Optional: "interpolation" 
 	//interpolation method to use for any downscaling necessary to fit into requested "width"/"height"
 	//supported interpolation types (from image size dialog/action):
 	//	"nearestNeighbor", "bilinear", "bicubic",
@@ -112,10 +112,13 @@ Subscribe to changes, sends any relevant change info back on subscribing socket/
 
 	desc1.putEnumerated( stringIDToTypeID( "interpolation" ), stringIDToTypeID( "interpolationType" ), stringIDToTypeID( thumbnailInterpolation ) );
 
+	//Optional: "transform" 
 	//scale/transform layers by this before building thumbnails (scales original source data, such as smart obj/vectors)
 	//if this is specified, the thumbnail is built on a worker thread in Photoshop
+	//Optional: "interpolation", similar to interpolation above, but this is just used for the transform step (not the thumbnail)
+
 	var transform1 = new ActionDescriptor();"
-	transform1.putInteger( stringIDToTypeID( "width" ), transformScaleX );
+	transform1.putInteger( stringIDToTypeID( "width" ), transformScaleX ); //percent, 100.0 == 1x
 	transform1.putInteger( stringIDToTypeID( "height" ), transformScaleY );
 	transform1.putEnumerated( stringIDToTypeID( "interpolation" ), stringIDToTypeID( "interpolationType" ), stringIDToTypeID( transformInterpolation ) );
 	desc1.putObject( stringIDToTypeID( "transform" ), stringIDToTypeID( "transform" ), transform1 );
@@ -128,14 +131,90 @@ Subscribe to changes, sends any relevant change info back on subscribing socket/
 	//or
 	desc1.putBoolean( stringIDToTypeID( "firstLayer" ), firsLayerIndex );
 	desc1.putBoolean( stringIDToTypeID( "lastLayer" ), lastLayerIndex );
-
-	//last form supports these  optional args (see GetLayerRangeComposite in PSLAPI.h for more info)
+	
+	//firstLayer, lastLayer is a range of layers to include in the thumbnail.  If the range includes a group top layer,
+	//it needs to include all the group members, including one layer index below the lowest indexed group member (a hidden group bound layer)
+	
+	//The firstLayer/lastLayer form supports these  optional args (see GetLayerRangeComposite in PSLAPI.h for more info)
 	//to modify layer/image settings before obtaining thumbnail
-
+	//layerSettings is an action list with  one action descriptor per each layer in firstLayer/lastLayer
+	//if the descriptor has a "layerSettings" key, the descriptor will be used to modify the layer before the thumbnail is retrieved:
+	//"layerSettings" keys:
+	//	enabled:boolean (make the layer visible/invisible)
+	//	blendOptions: (blending settings to use, follows same format as blendOptions imageChanged event)
+	//	layerEffects: (fx settings to use, follows same format as layerEffects imageChanged event)
+	//	offset:{horizontal:x vertical:y} (integer offset of layer)
+	//  vectorMask:{enabled:bool, offset:{horizontal:x vertical:y}, invert:boolean}
+	//  FXRefPoint:{horizontal:x vertical:y}
+	
 	desc1.putObject( stringIDToTypeID( "layerSettings" ), layerSettingsList );
 	desc1.putObject( stringIDToTypeID( "imageSettings" ), imageSettingsObject );
 
-	//optional layer comp id/index (this comp is temporarily applied before getting thumbnail)
+	//Sample of layerSettings List for layer indeces 1 to 6, that shows every other layer:
+	var oddDesc = new ActionDescriptor();
+	var evenDesc = new ActionDescriptor();
+	var firstLayer = 1;
+	var lastLayer = 6;
+	var evenDesc = new ActionDescriptor();
+	var lsID = stringIDToTypeID( "layerSettings" );
+	var evenDescSettings = new ActionDescriptor();
+	evenDescSettings.putBoolean( stringIDToTypeID( "enabled" ), false );
+	evenDesc.putObject( lsID, lsID, evenDescSettings );
+	var settingsList = new ActionList();
+	for (var ll = firstLayer; ll <= lastLayer; ++ll)
+	{settingsList.putObject( lsID, (ll & 1) ? oddDesc : evenDesc );}
+	desc1.putInteger( stringIDToTypeID( "firstLayer" ), firstLayer );
+	desc1.putInteger( stringIDToTypeID( "lastLayer" ), lastLayer );
+	desc1.putList( stringIDToTypeID( "layerSettings" ), settingsList );
+
+
+	//Optional: includeLayers, these add additional layers to the requested layer
+	//values are enums of type stringIDToTypeID( "includeLayers" ) with one of the following values:
+	// stringIDToTypeID( "includeVisible" ) , include visible layers of this type
+	// stringIDToTypeID( "includeNone" ) , include no layers of this type
+	// stringIDToTypeID( "includeAll" ) , include all layers of this type (force them visible)
+	
+	//keys are one of the following values:
+	//includeAdjustors: adjustors above the layer, default is includeVisible
+	//includeAncestors: enclosing groups (includes group blending, fx, masks), default is includeAll
+	//includeChildren: children if layer is a group (includes group blending, fx, masks), default is includeVisible
+	//includeClipBase: clip base if layer is clipped.  The clip base is a layer that a clipped layer is clipped to, default is includeAll
+	//includeClipped: clipped layers if layer is clip base, default is includeVisible
+
+	desc1.putEnumerated( stringIDToTypeID( "includeAdjustors" ), stringIDToTypeID( "includeLayers" ), includeAdjustors );
+	desc1.putEnumerated( stringIDToTypeID( "includeAncestors" ), stringIDToTypeID( "includeLayers" ), includeAncestors );
+	desc1.putEnumerated( stringIDToTypeID( "includeChildren" ), stringIDToTypeID( "includeLayers" ), includeChildren );
+	desc1.putEnumerated( stringIDToTypeID( "includeClipBase" ), stringIDToTypeID( "includeLayers" ), includeClipBase );
+	desc1.putEnumerated( stringIDToTypeID( "includeClipped" ), stringIDToTypeID( "includeLayers" ),  includeClipped );
+
+ 	//Optional: clipToDocumentBounds
+ 	//clip the layer thumbnail to the document canvas bounds (default is false)
+	desc1.putBoolean( stringIDToTypeID( "clipToDocumentBounds" ), true );
+ 
+ 	//Optional: bounds
+ 	//return the thumbnail bounds as JSON on same transaction. (default is false)
+	desc1.putBoolean( stringIDToTypeID( "bounds" ), true );
+	
+ 	//Optional: boundsOnly
+ 	//Just return the thumbnail bounds as JSON on same transaction. (no thumbnail data) (default is false)
+	desc1.putBoolean( stringIDToTypeID( "boundsOnly" ), true );
+
+	//scale/transform layers by this before building thumbnails (scales original source data, such as smart obj/vectors)
+	//if this is specified, the thumbnail is built on a worker thread in Photoshop
+	//Optional: "interpolation", similar to interpolation above, but this is just used for the transform step (not the thumbnail)
+
+	//Optional: thread
+ 	//build the thumbnail on a thread.  By default, the thumbnail is threaded if there is a "transform", otherwise
+ 	//it is done on the main thread unless a user event occurs, then it is cancelled, and restarted on a thread
+ 	//thread can be used to override the default (either force the thumb to be started on the main thread or a background thread)
+ 	//it may help performance if you know that the thumbnail is either quick (best done on main thread) or slow (best done on background)
+ 	//there is a slight memory/performance penalty for threading in that the layer data must be copied before it is threaded
+
+	desc1.putBoolean( stringIDToTypeID( "thread" ), true );
+
+
+	//optional "compID" or "compIndex"
+	//layer comp id/index to use (this comp is temporarily applied before getting thumbnail)
 	desc1.putInteger( stringIDToTypeID( "compID" ), compID );
 	//or
 	desc1.putInteger( stringIDToTypeID( "compIndex" ), compIndex );
