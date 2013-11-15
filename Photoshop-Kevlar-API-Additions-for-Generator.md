@@ -713,7 +713,7 @@ Replies to the above APIs are returned on the same socket as the JavaScript requ
 	"fullSize" : (total number of bytes in file)
 	"path" : (string, server-local path to file if path was set to true in the request)
 	}
-	```
+    ```
 		
 	+ (followed by file data, if "path" is present, this is absent)
 	
@@ -732,12 +732,16 @@ Replies to the above APIs are returned on the same socket as the JavaScript requ
 	
 	Sample: no event executing (idle)
 	
+    ```
 	{"eventID":0,"eventName":"","eventTime":0}
+    ```
 
 	Sample: handling a mouse down event:
 	
 	
+    ```
 	{"eventID":1,"eventName":"toolboxEventMouseDown","eventTime":0.166312}
+    ```
 	
 	
 	
