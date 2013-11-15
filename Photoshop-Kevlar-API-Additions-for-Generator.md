@@ -3,8 +3,9 @@ For more information on how to connect to Kevlar, and send ExtendScript to Photo
 ## networkEventSubscribe
 
 Subscribe to changes, sends any relevant change info back on subscribing socket/pipe. This API existed in previous versions of Kevlar, but generator adds three new events, "imageChanged", "generatorMenuChanged" and "generatorDocActivated".
+When the change/event occurs, the event name followed by optional additional json or parameters is returned on the same transaction as the subscription request
 	
- * imageChanged
+ * "imageChanged"
 
    Subscribe to any changes to image documents in JSON format (see the JSONFormat documentation for a full explanation)
 
@@ -16,7 +17,7 @@ Subscribe to changes, sends any relevant change info back on subscribing socket/
 		desc1.putClass( stringIDToTypeID( "eventIDAttr" ), stringIDToTypeID( "imageChanged" ) );
 
 		//JSON format version: optional, currently ignored.
-		//you will always get the current version for now: "0.2.0" or "0.1.0" on release
+		//you will always get the current version for now: "1.0.0" in Photoshop 14.1 or "1.1.0" in Photoshop 14.2
 		
 		desc1.putString( stringIDToTypeID( "version" ),  "1.0.0" );
 
@@ -27,7 +28,7 @@ Subscribe to changes, sends any relevant change info back on subscribing socket/
 		imageChanged
 		{"id":1125,"active":true,"file":"Untitled-2"}	 
 	
- * generatorMenuChanged
+ * "generatorMenuChanged"
    
    Subscribe to selection of generator menu items
 
@@ -36,7 +37,7 @@ Subscribe to changes, sends any relevant change info back on subscribing socket/
 		desc1.putClass( stringIDToTypeID( "eventIDAttr" ), stringIDToTypeID( "generatorMenuChanged" ) );
 
 		//JSON format version: optional, currently ignored.
-		   //you will always get the current version for now: "0.2.0" or "0.1.0" on release
+		//you will always get the current version for now: "1.0.0" in Photoshop 14.1 or "1.1.0" in Photoshop 14.2
 		desc1.putString( stringIDToTypeID( "version" ),  "1.0.0" );
 
 		executeAction( idNS, desc1, DialogModes.NO );
@@ -47,7 +48,7 @@ Subscribe to changes, sends any relevant change info back on subscribing socket/
 		{"generatorMenuChanged":{"name":"menu1","checked":false,"enabled":true}}
 
 
- * generatorDocActivated
+ * "generatorDocActivated"
 
    Subscribe to any activate of documents with generator metadata (see "generatorSettings" below)
 
@@ -56,8 +57,8 @@ Subscribe to changes, sends any relevant change info back on subscribing socket/
 		desc1.putClass( stringIDToTypeID( "eventIDAttr" ), stringIDToTypeID( "generatorDocActivated" ) );
 
 		//JSON format version: optional, currently ignored.
-		//you will always get the current version for now: "0.2.0" or "0.1.0" on release
-		desc1.putString( stringIDToTypeID( "version" ),  "1.0.0" );
+		//you will always get the current version for now: "1.0.0" in Photoshop 14.1 or "1.1.0" in Photoshop 14.2
+		desc1.putString( stringIDToTypeID( "version" ),  "1.0.0" ); 
 
 		executeAction( idNS, desc1, DialogModes.NO );
 
@@ -65,6 +66,111 @@ Subscribe to changes, sends any relevant change info back on subscribing socket/
 
 		generatorDocActivated
 		{"id":1125,"active":true,"file":"Untitled-2"}	 
+
+Other events (present in the Photoshop Kevlar API since CS5.5)
+
+ * "colorSettingsChanged" (no additional data returned)
+
+   Notify when the color management preferences change
+
+		var idNS = stringIDToTypeID( "networkEventSubscribe" );
+		var desc1 = new ActionDescriptor();
+		desc1.putClass( stringIDToTypeID( "eventIDAttr" ), stringIDToTypeID( "colorSettingsChanged" ) );
+		executeAction( idNS, desc1, DialogModes.NO );
+
+
+ * "keyboardShortcutsChanged" (no additional data returned)
+
+   Notify when the keyboard shortcut preferences change
+
+		var idNS = stringIDToTypeID( "networkEventSubscribe" );
+		var desc1 = new ActionDescriptor();
+		desc1.putClass( stringIDToTypeID( "eventIDAttr" ), stringIDToTypeID( "keyboardShortcutsChanged" ) );
+		executeAction( idNS, desc1, DialogModes.NO );
+
+ * "quickMaskStateChanged"
+
+   Notify when the quick mask mode is entered/exited
+
+		var idNS = stringIDToTypeID( "networkEventSubscribe" );
+		var desc1 = new ActionDescriptor();
+		desc1.putClass( stringIDToTypeID( "eventIDAttr" ), stringIDToTypeID( "quickMaskStateChanged" ) );
+		executeAction( idNS, desc1, DialogModes.NO );
+
+    Notifications sent:
+
+		quickMaskStateChanged
+		enter 
+
+		quickMaskStateChanged
+		exit 
+
+ * "toolChanged"
+
+   Notify when a new tool is selected.
+
+		var idNS = stringIDToTypeID( "networkEventSubscribe" );
+		var desc1 = new ActionDescriptor();
+		desc1.putClass( stringIDToTypeID( "eventIDAttr" ), stringIDToTypeID( "toolChanged" ) );
+		executeAction( idNS, desc1, DialogModes.NO );
+
+    Notifications sent:
+
+		toolChanged
+		[tool name] 
+
+ * "workspaceChanged"
+
+   Notify when a new workspace is selected.
+
+		var idNS = stringIDToTypeID( "networkEventSubscribe" );
+		var desc1 = new ActionDescriptor();
+		desc1.putClass( stringIDToTypeID( "eventIDAttr" ), stringIDToTypeID( "workspaceChanged" ) );
+		executeAction( idNS, desc1, DialogModes.NO );
+
+    Notification sent:
+
+		workspaceChanged
+		[workspace display name] 
+
+ * 'Asrt' (eventAssert)
+
+   Notify when an assert fails (debug builds of PS only)
+
+		var idNS = stringIDToTypeID( "networkEventSubscribe" );
+		var desc1 = new ActionDescriptor();
+		desc1.putClass( stringIDToTypeID( "eventIDAttr" ), charIDToTypeID( 'Asrt' ) );
+		executeAction( idNS, desc1, DialogModes.NO );
+
+    Notification sent:
+
+		Asrt
+		[assert message]
+
+ * "idle"
+
+   Notify when Photoshop is idle  (no additional data sent)
+
+		var idNS = stringIDToTypeID( "networkEventSubscribe" );
+		var desc1 = new ActionDescriptor();
+		desc1.putClass( stringIDToTypeID( "eventIDAttr" ), stringIDToTypeID( "idle" ) );
+		executeAction( idNS, desc1, DialogModes.NO );
+
+* Miscellaneous	
+	
+   Notify when specified event is recorded no additional data sent)
+   See event* for list of events in PITerminology.h
+   imageChanged is usually more useful. as it describes exactly what changed in the document, rather
+   than an eventID, this is just mentioned for the sake of completeness.
+   	
+		var idNS = stringIDToTypeID( "networkEventSubscribe" );
+		var desc1 = new ActionDescriptor();
+		desc1.putClass( stringIDToTypeID( "eventIDAttr" ), charIDToTypeID( eventFourCharID ) );
+		executeAction( idNS, desc1, DialogModes.NO );
+
+   Notification sent:
+
+		eventFourCharID
 
 
 ## networkEventUnsubscribe
@@ -241,7 +347,7 @@ Subscribe to changes, sends any relevant change info back on subscribing socket/
 	//or
 	desc1.putBoolean( stringIDToTypeID( "firstLayer" ), firsLayerIndex );
 	desc1.putBoolean( stringIDToTypeID( "lastLayer" ), lastLayerIndex );
-	desc1.putString( stringIDToTypeID( "version" ), "1.0.0" ); //format version. only 1.0.0 will be supported at release
+	desc1.putString( stringIDToTypeID( "version" ), "1.0.0" ); //format version. Valid versions are 1.0.0 in 14.1, and 1.0, 1.0.0, 1.1, or 1.1.0 in Photoshop 14.2
 
 	executeAction( idNS, desc1, DialogModes.NO );
 
@@ -368,8 +474,9 @@ Subscribe to changes, sends any relevant change info back on subscribing socket/
  Returns JSON for requested image/layer attributes. See JSONFormat.txt for details
  Sample reply:
 
-	{"version":"0.2.0",
+	{"version":"1.1.0",
 	"timeStamp":1371767693.630,
+	"count":999,
 	"id":1116,
 	"file":"Untitled-1",
 	"bounds":{"top":0,"left":0,"bottom":360,"right":504},
@@ -377,6 +484,8 @@ Subscribe to changes, sends any relevant change info back on subscribing socket/
 	"globalLight":{"angle":120,"altitude":30},
 	"generatorSettings":false}
 
+	(note "count" is only present in Photoshop versions 14.2 and later, version will be 1.0.0 in Photoshop 14.1, and 1.1.0 in 14.2)
+	
 ## sendDocumentStreamToNetworkClient
 
  Get the file info and file stream for a smart object
@@ -574,7 +683,8 @@ Replies to the above APIs are returned on the same socket as the JavaScript requ
 	  If JPEG
 		- (JPEG stream)
 		
-  When an Image message is sent,  Photoshop creates a document with the image Contents. Image message is used as a response format for the thumbnail apis above
+  When an Image message is sent from a network client to Photoshop, 
+  Photoshop creates a document with the image Contents. Image message is used as a response format for the thumbnail apis above
 			
 * Profile = 4
   
@@ -582,14 +692,14 @@ Replies to the above APIs are returned on the same socket as the JavaScript requ
 	
 * DataBlob = 5
 
-  Arbitrary bytes. When sent, Photoshop creates a temp file, and sends back the full path as a JavaScript message
+  Arbitrary bytes. When from a network client to Photoshop, Photoshop creates a temp file, and sends back the full path as a JavaScript message
 	
 * KeepAlive = 6
 
   (no data)
   
   For sending by the client to test the connection.
-  Photoshop should respond with a JavaScript message containing "Yep, still alive"
+  Photoshop should respond with a JavaScript (type 2) message containing "Yep, still alive"
 	
 * FileStream = 7
 	+ JSON length (uint32)
@@ -606,3 +716,29 @@ Replies to the above APIs are returned on the same socket as the JavaScript requ
 	```
 		
 	+ (followed by file data, if "path" is present, this is absent)
+	
+* CancelCommand = 8 (Photoshop 14.2 and later)
+	
+	Cancels any pending JavaScript or Image request on this transaction/connection
+
+
+* EventStatus = 9 (Photoshop 14.2 and later)
+	
+	Sends information about the current command/event being handled in Photoshop, as JSON message (Javascript type 2)
+	with following info
+	eventID: numerical id for current event, 0 if none
+	eventName: english string for event, "" if none
+	eventTime: how long (seconds) the handler for the event has been executing, 0 if none
+	
+	Sample: no event executing (idle)
+	
+	{"eventID":0,"eventName":"","eventTime":0}
+
+	Sample: handling a mouse down event:
+	
+	
+	{"eventID":1,"eventName":"toolboxEventMouseDown","eventTime":0.166312}
+	
+	
+	
+	
