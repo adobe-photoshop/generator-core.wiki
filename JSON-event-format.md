@@ -3,16 +3,36 @@ This JSON format is used by the following Kevlar APIs
 * sendLayerShapeToNetworkClient
 * sendDocumentInfoToNetworkClient
 
-You can request a specific JSON version for those APIs by specifying "version" = [version string] in the input descriptor. For now the version is ignored, as there is only one version, and you'll always get the latest version ("0.2.0" as of writing, "1.0.0" upon release)
+You can request a specific JSON version for those APIs by specifying "version" = [version string] in the input descriptor. For now the version is ignored, as there is only one version, and you'll always get the latest version ("1.0.0" in Photoshop 14.1, "1.1.0" in Photoshop 14.2)
+
+
+## What's new in 14.2
+
+JSON format changes from 1.0.0 (Photoshop 14.1) to 1.1.0 (Photshop 14.2)
+
+sendDocumentInfoToNetworkClient and imageChanged:
+
+"version" changed from "1.0.0" to "1.1.0"
+added "count" to top level document object
+added "selection" to top level document object (array of selected layer ids)
+added "enabled" to "mask" : {} in layer object (defaults to true)
+added "placedID" entry in "placed":[] array items
+
+imageChanged only:
+
+added "layersAdjusted" to layer object
+added "clipGroup" to layer object
+
 
 ## The Generator JSON format
 
 ```javascript
 {
   "timeStamp": 1370051898.075,  //time since last edit or save, seconds since 1970
-  "version": "0.2.0",  //sem ver (http://semver.org) will be 1.0.0 on release
+  "count": 999,  //number of changes since document was last opened, new for 14.2
+  "version": "1.1.0",  //sem ver (http://semver.org)  1.0.0 in Photoshop 14.1, 1.1.0 in Photoshop 14.2
   "id": 1123, //document id
-  "file": "/Users/twright/Shapes.psd",  //any associated saved file for the doc
+  "file": "Shapes.psd",  //any associated saved file for the doc
   "globalLight": { "altitude": 30, "angle": 120  },
   "bounds": {  "bottom": 360, "left": 0, "right": 504, "top": 0  },
   "resolution": 300, //resolution in dpi
@@ -27,6 +47,7 @@ You can request a specific JSON version for those APIs by specifying "version" =
 	"active" : true //image became active
 
   "generatorSettings": {...}  //generator meta data, saved with document
+  "selection": [ … ], //an array of selected layer ids, new for 14.2
 
 }
 
@@ -47,9 +68,11 @@ You can request a specific JSON version for those APIs by specifying "version" =
 	"added" : true, //comp was added
 	"removed" : true /comp was removed
     }, 
+```
 
 //a layer object:
 
+```javascript
   {
 	"id": 20, 
 	"index": 9,  //only specified when order changes in imageChanged, or sendDocumentInfoToNetworkClient
@@ -80,7 +103,11 @@ You can request a specific JSON version for those APIs by specifying "version" =
 	"pixels" : true/false, //true if type is layer (you can write to the pixels), also true in change message if pixels were changed
 
 	"transform" : {"xx":xx, "xy":xy, "yx":yx, "yy":yy, "tx":tx, "ty":ty },  //was layerChangedTransform and an array of floats
-	"mask" : { "bounds" : { "bottom":bottom, "left":left, "right":right , "top":top } }
+	"mask" : {
+		 "bounds" : { "bottom":bottom, "left":left, "right":right , "top":top }
+		 "extendWithWhite" : true/false
+		 "enabled: true/false // new for 14.2
+		  }
 
 	"path" :   // /pathClass descriptor
 			// For /point in /pathPoint is {"x":x, "y":y} and pixels unit, /smooth is true by default
@@ -135,12 +162,62 @@ You can request a specific JSON version for those APIs by specifying "version" =
 	"rasterized" : true //layer was rasterized
 	"added" : true, //layer was added
 	"removed" : true, //layer was removed
+
+	//new events for 14.2
+	//"clipGroup" and "layersAdjusted" are sent with imageChanged notifications
+	//this additional info can be used to invalidate layer pixel caches,
+	//as thumbnails can contain contain from other layers (adjustors, clip group members)
+	
+	//"clipGroup" is sent when a layer in a clip group changes
+	//(the layer clips another layer, or is clipped by another layer)
+	
+	"clipGroup" : 
+		{
+		"indexRange": [clipGroupBaseIndex,clipGroupLastClippedIndex]
+		}
+
+	//"layersAdjusted" is sent when an adjustment layer changes, or a group containing an adjustor changes.
+
+	"layersAdjusted" : 
+		{
+		"indexRange": [firstLayerAdjusted,adjustmentLayerIndex]
+		}
 	
     }, 
+    
+//A "placed" object
+
+    {
+    //... document entries for the smart object document
+	  "timeStamp": 1370051898.075,  //time since last edit or save, seconds since 1970
+	  "version": "1.1.0",  //sem ver (http://semver.org)  1.0.0 in Photoshop 14.1, 1.1.0 in Photoshop 14.2
+	  "id": 1123, //document id
+	  "file": "Shapes.psd",  //any associated saved file for the doc
+	  "globalLight": { "altitude": 30, "angle": 120  },
+	  "bounds": {  "bottom": 360, "left": 0, "right": 504, "top": 0  },
+	  "resolution": 300, //resolution in dpi
+	  "comps": [ … ],  //an array of comp objects
+	  "layers": [ … ] ,  //an array of layer objects
+	  "placed": [ … ], //an array of placed objects (used by smart objects)
+		//.etc
+      
+      //placed document info
+      "file": "Group 2.psb", 
+        "top": 0
+      "fileCreator": 943868237, 
+      "fileType": 943870018, 
+      
+    	//new for 14.2, ZUID for placed doc (smart object), used to match placed document
+    	//with layer "smartObject" entry
+        
+      "placedID": "f63a4deb-1a95-1176-8600-d8d951c5d284"
+	}
 ```
 ## Sample Document and JSON
 
 This is the actual output of sendDocumentInfoToNetworkClient for this sample PSD, Shapes.psd
+This is version 1.1.0 format used in Photoshop 14.2
+
 
  [Shapes.psd](images/Shapes.psd)
 
@@ -161,36 +238,42 @@ which contains all the various layer types and attributes expressed by the JSON 
       "id": 48804065, 
       "layerSettings": [
         {
-          "enabled": true
+          "enabled": true, 
+          "layerID": 1
         }, 
         {
-          "enabled": false
-        }, 
-        {
-          "FXRefPoint": {
-            "horizontal": 47.281, 
-            "vertical": 1.926
-          }, 
-          "enabled": true
-        }, 
-        {
-          "blendOptions": {
-            "mode": "passThrough"
-          }, 
-          "enabled": true
-        }, 
-        {
-          "blendOptions": {
-            "mode": "passThrough"
-          }, 
-          "enabled": true
+          "enabled": false, 
+          "layerID": 27
         }, 
         {
           "FXRefPoint": {
-            "horizontal": 0, 
-            "vertical": 141
+            "horizontal": 47.280848, 
+            "vertical": 1.925534
           }, 
           "enabled": true, 
+          "layerID": 22
+        }, 
+        {
+          "blendOptions": {
+            "mode": "passThrough"
+          }, 
+          "enabled": true, 
+          "layerID": 12
+        }, 
+        {
+          "blendOptions": {
+            "mode": "passThrough"
+          }, 
+          "enabled": true, 
+          "layerID": 16
+        }, 
+        {
+          "FXRefPoint": {
+            "horizontal": 0.0, 
+            "vertical": 141.0
+          }, 
+          "enabled": true, 
+          "layerID": 6, 
           "vectorMask": {
             "offset": {
               "horizontal": 44, 
@@ -200,10 +283,11 @@ which contains all the various layer types and attributes expressed by the JSON 
         }, 
         {
           "FXRefPoint": {
-            "horizontal": 5, 
-            "vertical": 141
+            "horizontal": 5.0, 
+            "vertical": 141.0
           }, 
           "enabled": true, 
+          "layerID": 7, 
           "vectorMask": {
             "offset": {
               "horizontal": 177, 
@@ -224,9 +308,9 @@ which contains all the various layer types and attributes expressed by the JSON 
               "antiAlias": false, 
               "blur": 14.0, 
               "color": {
-                "blue": 0, 
-                "green": 0, 
-                "red": 0
+                "blue": 0.0, 
+                "green": 0.0, 
+                "red": 0.0
               }, 
               "distance": 11.0, 
               "enabled": true, 
@@ -238,40 +322,40 @@ which contains all the various layer types and attributes expressed by the JSON 
               "mappingShape": {
                 "curve": [
                   {
-                    "horizontal": 0, 
-                    "vertical": 0
+                    "horizontal": 0.0, 
+                    "vertical": 0.0
                   }, 
                   {
-                    "horizontal": 32, 
-                    "vertical": 7
+                    "horizontal": 32.0, 
+                    "vertical": 7.0
                   }, 
                   {
-                    "horizontal": 64, 
-                    "vertical": 38
+                    "horizontal": 64.0, 
+                    "vertical": 38.0
                   }, 
                   {
-                    "horizontal": 96, 
-                    "vertical": 101
+                    "horizontal": 96.0, 
+                    "vertical": 101.0
                   }, 
                   {
-                    "horizontal": 128, 
-                    "vertical": 166
+                    "horizontal": 128.0, 
+                    "vertical": 166.0
                   }, 
                   {
-                    "horizontal": 159, 
-                    "vertical": 209
+                    "horizontal": 159.0, 
+                    "vertical": 209.0
                   }, 
                   {
-                    "horizontal": 191, 
-                    "vertical": 235
+                    "horizontal": 191.0, 
+                    "vertical": 235.0
                   }, 
                   {
-                    "horizontal": 223, 
-                    "vertical": 248
+                    "horizontal": 223.0, 
+                    "vertical": 248.0
                   }, 
                   {
-                    "horizontal": 255, 
-                    "vertical": 255
+                    "horizontal": 255.0, 
+                    "vertical": 255.0
                   }
                 ], 
                 "name": "Gaussian"
@@ -287,9 +371,9 @@ which contains all the various layer types and attributes expressed by the JSON 
               "blur": 5.0, 
               "chokeMatte": 0.0, 
               "color": {
-                "blue": 0, 
-                "green": 0, 
-                "red": 0
+                "blue": 0.0, 
+                "green": 0.0, 
+                "red": 0.0
               }, 
               "distance": 5.0, 
               "enabled": true, 
@@ -310,12 +394,12 @@ which contains all the various layer types and attributes expressed by the JSON 
               "transferSpec": {
                 "curve": [
                   {
-                    "horizontal": 0, 
-                    "vertical": 0
+                    "horizontal": 0.0, 
+                    "vertical": 0.0
                   }, 
                   {
-                    "horizontal": 255, 
-                    "vertical": 255
+                    "horizontal": 255.0, 
+                    "vertical": 255.0
                   }
                 ], 
                 "name": "Linear"
@@ -327,12 +411,13 @@ which contains all the various layer types and attributes expressed by the JSON 
               "units": "percentUnit", 
               "value": 100.0
             }
-          }
+          }, 
+          "layerID": 15
         }, 
         {
           "FXRefPoint": {
-            "horizontal": 0, 
-            "vertical": 141
+            "horizontal": 0.0, 
+            "vertical": 141.0
           }, 
           "blendOptions": {
             "opacity": {
@@ -350,9 +435,9 @@ which contains all the various layer types and attributes expressed by the JSON 
               "blur": 5.0, 
               "enabled": true, 
               "highlightColor": {
-                "blue": 255, 
-                "green": 255, 
-                "red": 255
+                "blue": 255.0, 
+                "green": 255.0, 
+                "red": 255.0
               }, 
               "highlightMode": "screen", 
               "highlightOpacity": {
@@ -368,9 +453,9 @@ which contains all the various layer types and attributes expressed by the JSON 
                 "value": 120.0
               }, 
               "shadowColor": {
-                "blue": 0, 
-                "green": 0, 
-                "red": 0
+                "blue": 0.0, 
+                "green": 0.0, 
+                "red": 0.0
               }, 
               "shadowMode": "multiply", 
               "shadowOpacity": {
@@ -385,12 +470,12 @@ which contains all the various layer types and attributes expressed by the JSON 
               "transferSpec": {
                 "curve": [
                   {
-                    "horizontal": 0, 
-                    "vertical": 0
+                    "horizontal": 0.0, 
+                    "vertical": 0.0
                   }, 
                   {
-                    "horizontal": 255, 
-                    "vertical": 255
+                    "horizontal": 255.0, 
+                    "vertical": 255.0
                   }
                 ], 
                 "name": "Linear"
@@ -411,9 +496,9 @@ which contains all the various layer types and attributes expressed by the JSON 
                 "colors": [
                   {
                     "color": {
-                      "blue": 0, 
-                      "green": 0, 
-                      "red": 0
+                      "blue": 0.0, 
+                      "green": 0.0, 
+                      "red": 0.0
                     }, 
                     "location": 0, 
                     "midpoint": 50, 
@@ -421,9 +506,9 @@ which contains all the various layer types and attributes expressed by the JSON 
                   }, 
                   {
                     "color": {
-                      "blue": 255, 
-                      "green": 255, 
-                      "red": 255
+                      "blue": 255.0, 
+                      "green": 255.0, 
+                      "red": 255.0
                     }, 
                     "location": 4096, 
                     "midpoint": 50, 
@@ -431,7 +516,7 @@ which contains all the various layer types and attributes expressed by the JSON 
                   }
                 ], 
                 "gradientForm": "customStops", 
-                "interfaceIconFrameDimmed": 4096, 
+                "interfaceIconFrameDimmed": 4096.0, 
                 "name": "Two Color", 
                 "transparency": [
                   {
@@ -480,6 +565,7 @@ which contains all the various layer types and attributes expressed by the JSON 
               "value": 100.0
             }
           }, 
+          "layerID": 8, 
           "vectorMask": {
             "offset": {
               "horizontal": 310, 
@@ -491,27 +577,29 @@ which contains all the various layer types and attributes expressed by the JSON 
           "blendOptions": {
             "mode": "passThrough"
           }, 
-          "enabled": true
+          "enabled": true, 
+          "layerID": 11
         }, 
         {
           "FXRefPoint": {
-            "horizontal": -104, 
-            "vertical": -105
+            "horizontal": -104.0, 
+            "vertical": -105.0
           }, 
           "enabled": true, 
+          "layerID": 20, 
           "layerSpecific": {
             "textLayerSettings": {
               "textLayerSettingsWarpRect": [
-                0, 
-                0, 
-                0, 
-                0
+                0.0, 
+                0.0, 
+                0.0, 
+                0.0
               ], 
-              "warpPerspective": 0, 
-              "warpPerspectiveOther": 0, 
+              "warpPerspective": 0.0, 
+              "warpPerspectiveOther": 0.0, 
               "warpRotate": "horizontal", 
               "warpStyle": "warpNone", 
-              "warpValue": 0
+              "warpValue": 0.0
             }
           }, 
           "offset": {
@@ -521,6 +609,7 @@ which contains all the various layer types and attributes expressed by the JSON 
         }, 
         {
           "enabled": true, 
+          "layerID": 33, 
           "vectorMask": {
             "offset": {
               "horizontal": 134, 
@@ -529,22 +618,26 @@ which contains all the various layer types and attributes expressed by the JSON 
           }
         }, 
         {
-          "enabled": true
+          "enabled": true, 
+          "layerID": 26
         }, 
         {
           "blendOptions": {
             "mode": "passThrough"
           }, 
-          "enabled": true
+          "enabled": true, 
+          "layerID": 29
         }, 
         {
-          "enabled": true
+          "enabled": true, 
+          "layerID": 30
         }, 
         {
           "blendOptions": {
             "mode": "passThrough"
           }, 
-          "enabled": true
+          "enabled": true, 
+          "layerID": 28
         }
       ], 
       "name": "Comp 1: Original (all)", 
@@ -557,36 +650,42 @@ which contains all the various layer types and attributes expressed by the JSON 
       "id": 71997725, 
       "layerSettings": [
         {
-          "enabled": false
+          "enabled": false, 
+          "layerID": 1
         }, 
         {
-          "enabled": false
-        }, 
-        {
-          "FXRefPoint": {
-            "horizontal": 47.281, 
-            "vertical": 1.926
-          }, 
-          "enabled": true
-        }, 
-        {
-          "blendOptions": {
-            "mode": "passThrough"
-          }, 
-          "enabled": true
-        }, 
-        {
-          "blendOptions": {
-            "mode": "passThrough"
-          }, 
-          "enabled": true
+          "enabled": false, 
+          "layerID": 27
         }, 
         {
           "FXRefPoint": {
-            "horizontal": 0, 
-            "vertical": 141
+            "horizontal": 47.280848, 
+            "vertical": 1.925534
           }, 
           "enabled": true, 
+          "layerID": 22
+        }, 
+        {
+          "blendOptions": {
+            "mode": "passThrough"
+          }, 
+          "enabled": true, 
+          "layerID": 12
+        }, 
+        {
+          "blendOptions": {
+            "mode": "passThrough"
+          }, 
+          "enabled": true, 
+          "layerID": 16
+        }, 
+        {
+          "FXRefPoint": {
+            "horizontal": 0.0, 
+            "vertical": 141.0
+          }, 
+          "enabled": true, 
+          "layerID": 6, 
           "vectorMask": {
             "offset": {
               "horizontal": 44, 
@@ -596,10 +695,11 @@ which contains all the various layer types and attributes expressed by the JSON 
         }, 
         {
           "FXRefPoint": {
-            "horizontal": 5, 
-            "vertical": 141
+            "horizontal": 5.0, 
+            "vertical": 141.0
           }, 
           "enabled": true, 
+          "layerID": 7, 
           "vectorMask": {
             "offset": {
               "horizontal": 177, 
@@ -620,9 +720,9 @@ which contains all the various layer types and attributes expressed by the JSON 
               "antiAlias": false, 
               "blur": 14.0, 
               "color": {
-                "blue": 0, 
-                "green": 0, 
-                "red": 0
+                "blue": 0.0, 
+                "green": 0.0, 
+                "red": 0.0
               }, 
               "distance": 11.0, 
               "enabled": true, 
@@ -634,40 +734,40 @@ which contains all the various layer types and attributes expressed by the JSON 
               "mappingShape": {
                 "curve": [
                   {
-                    "horizontal": 0, 
-                    "vertical": 0
+                    "horizontal": 0.0, 
+                    "vertical": 0.0
                   }, 
                   {
-                    "horizontal": 32, 
-                    "vertical": 7
+                    "horizontal": 32.0, 
+                    "vertical": 7.0
                   }, 
                   {
-                    "horizontal": 64, 
-                    "vertical": 38
+                    "horizontal": 64.0, 
+                    "vertical": 38.0
                   }, 
                   {
-                    "horizontal": 96, 
-                    "vertical": 101
+                    "horizontal": 96.0, 
+                    "vertical": 101.0
                   }, 
                   {
-                    "horizontal": 128, 
-                    "vertical": 166
+                    "horizontal": 128.0, 
+                    "vertical": 166.0
                   }, 
                   {
-                    "horizontal": 159, 
-                    "vertical": 209
+                    "horizontal": 159.0, 
+                    "vertical": 209.0
                   }, 
                   {
-                    "horizontal": 191, 
-                    "vertical": 235
+                    "horizontal": 191.0, 
+                    "vertical": 235.0
                   }, 
                   {
-                    "horizontal": 223, 
-                    "vertical": 248
+                    "horizontal": 223.0, 
+                    "vertical": 248.0
                   }, 
                   {
-                    "horizontal": 255, 
-                    "vertical": 255
+                    "horizontal": 255.0, 
+                    "vertical": 255.0
                   }
                 ], 
                 "name": "Gaussian"
@@ -683,9 +783,9 @@ which contains all the various layer types and attributes expressed by the JSON 
               "blur": 5.0, 
               "chokeMatte": 0.0, 
               "color": {
-                "blue": 0, 
-                "green": 0, 
-                "red": 0
+                "blue": 0.0, 
+                "green": 0.0, 
+                "red": 0.0
               }, 
               "distance": 5.0, 
               "enabled": true, 
@@ -706,12 +806,12 @@ which contains all the various layer types and attributes expressed by the JSON 
               "transferSpec": {
                 "curve": [
                   {
-                    "horizontal": 0, 
-                    "vertical": 0
+                    "horizontal": 0.0, 
+                    "vertical": 0.0
                   }, 
                   {
-                    "horizontal": 255, 
-                    "vertical": 255
+                    "horizontal": 255.0, 
+                    "vertical": 255.0
                   }
                 ], 
                 "name": "Linear"
@@ -723,12 +823,13 @@ which contains all the various layer types and attributes expressed by the JSON 
               "units": "percentUnit", 
               "value": 100.0
             }
-          }
+          }, 
+          "layerID": 15
         }, 
         {
           "FXRefPoint": {
-            "horizontal": 0, 
-            "vertical": 141
+            "horizontal": 0.0, 
+            "vertical": 141.0
           }, 
           "blendOptions": {
             "opacity": {
@@ -746,9 +847,9 @@ which contains all the various layer types and attributes expressed by the JSON 
               "blur": 5.0, 
               "enabled": true, 
               "highlightColor": {
-                "blue": 255, 
-                "green": 255, 
-                "red": 255
+                "blue": 255.0, 
+                "green": 255.0, 
+                "red": 255.0
               }, 
               "highlightMode": "screen", 
               "highlightOpacity": {
@@ -764,9 +865,9 @@ which contains all the various layer types and attributes expressed by the JSON 
                 "value": 120.0
               }, 
               "shadowColor": {
-                "blue": 0, 
-                "green": 0, 
-                "red": 0
+                "blue": 0.0, 
+                "green": 0.0, 
+                "red": 0.0
               }, 
               "shadowMode": "multiply", 
               "shadowOpacity": {
@@ -781,12 +882,12 @@ which contains all the various layer types and attributes expressed by the JSON 
               "transferSpec": {
                 "curve": [
                   {
-                    "horizontal": 0, 
-                    "vertical": 0
+                    "horizontal": 0.0, 
+                    "vertical": 0.0
                   }, 
                   {
-                    "horizontal": 255, 
-                    "vertical": 255
+                    "horizontal": 255.0, 
+                    "vertical": 255.0
                   }
                 ], 
                 "name": "Linear"
@@ -807,9 +908,9 @@ which contains all the various layer types and attributes expressed by the JSON 
                 "colors": [
                   {
                     "color": {
-                      "blue": 0, 
-                      "green": 0, 
-                      "red": 0
+                      "blue": 0.0, 
+                      "green": 0.0, 
+                      "red": 0.0
                     }, 
                     "location": 0, 
                     "midpoint": 50, 
@@ -817,9 +918,9 @@ which contains all the various layer types and attributes expressed by the JSON 
                   }, 
                   {
                     "color": {
-                      "blue": 255, 
-                      "green": 255, 
-                      "red": 255
+                      "blue": 255.0, 
+                      "green": 255.0, 
+                      "red": 255.0
                     }, 
                     "location": 4096, 
                     "midpoint": 50, 
@@ -827,7 +928,7 @@ which contains all the various layer types and attributes expressed by the JSON 
                   }
                 ], 
                 "gradientForm": "customStops", 
-                "interfaceIconFrameDimmed": 4096, 
+                "interfaceIconFrameDimmed": 4096.0, 
                 "name": "Two Color", 
                 "transparency": [
                   {
@@ -876,6 +977,7 @@ which contains all the various layer types and attributes expressed by the JSON 
               "value": 100.0
             }
           }, 
+          "layerID": 8, 
           "vectorMask": {
             "offset": {
               "horizontal": 310, 
@@ -887,27 +989,29 @@ which contains all the various layer types and attributes expressed by the JSON 
           "blendOptions": {
             "mode": "passThrough"
           }, 
-          "enabled": false
+          "enabled": false, 
+          "layerID": 11
         }, 
         {
           "FXRefPoint": {
-            "horizontal": -104, 
-            "vertical": -105
+            "horizontal": -104.0, 
+            "vertical": -105.0
           }, 
           "enabled": false, 
+          "layerID": 20, 
           "layerSpecific": {
             "textLayerSettings": {
               "textLayerSettingsWarpRect": [
-                0, 
-                0, 
-                0, 
-                0
+                0.0, 
+                0.0, 
+                0.0, 
+                0.0
               ], 
-              "warpPerspective": 0, 
-              "warpPerspectiveOther": 0, 
+              "warpPerspective": 0.0, 
+              "warpPerspectiveOther": 0.0, 
               "warpRotate": "horizontal", 
               "warpStyle": "warpNone", 
-              "warpValue": 0
+              "warpValue": 0.0
             }
           }, 
           "offset": {
@@ -917,6 +1021,7 @@ which contains all the various layer types and attributes expressed by the JSON 
         }, 
         {
           "enabled": false, 
+          "layerID": 33, 
           "vectorMask": {
             "offset": {
               "horizontal": 134, 
@@ -925,22 +1030,26 @@ which contains all the various layer types and attributes expressed by the JSON 
           }
         }, 
         {
-          "enabled": false
+          "enabled": false, 
+          "layerID": 26
         }, 
         {
           "blendOptions": {
             "mode": "passThrough"
           }, 
-          "enabled": true
+          "enabled": true, 
+          "layerID": 29
         }, 
         {
-          "enabled": true
+          "enabled": true, 
+          "layerID": 30
         }, 
         {
           "blendOptions": {
             "mode": "passThrough"
           }, 
-          "enabled": false
+          "enabled": false, 
+          "layerID": 28
         }
       ], 
       "name": "Comp 2: Just the smart object (vis)", 
@@ -953,29 +1062,33 @@ which contains all the various layer types and attributes expressed by the JSON 
       "layerSettings": [
         {
           "FXRefPoint": {
-            "horizontal": 47.281, 
-            "vertical": 1.926
+            "horizontal": 47.280848, 
+            "vertical": 1.925534
           }, 
-          "enabled": true
+          "enabled": true, 
+          "layerID": 22
         }, 
         {
           "blendOptions": {
             "mode": "passThrough"
           }, 
-          "enabled": true
+          "enabled": true, 
+          "layerID": 12
         }, 
         {
           "blendOptions": {
             "mode": "passThrough"
           }, 
-          "enabled": true
+          "enabled": true, 
+          "layerID": 16
         }, 
         {
           "FXRefPoint": {
-            "horizontal": 0, 
-            "vertical": 141
+            "horizontal": 0.0, 
+            "vertical": 141.0
           }, 
           "enabled": true, 
+          "layerID": 6, 
           "vectorMask": {
             "offset": {
               "horizontal": 44, 
@@ -985,10 +1098,11 @@ which contains all the various layer types and attributes expressed by the JSON 
         }, 
         {
           "FXRefPoint": {
-            "horizontal": 5, 
-            "vertical": 141
+            "horizontal": 5.0, 
+            "vertical": 141.0
           }, 
           "enabled": true, 
+          "layerID": 7, 
           "vectorMask": {
             "offset": {
               "horizontal": 177, 
@@ -1009,9 +1123,9 @@ which contains all the various layer types and attributes expressed by the JSON 
               "antiAlias": false, 
               "blur": 14.0, 
               "color": {
-                "blue": 0, 
-                "green": 0, 
-                "red": 0
+                "blue": 0.0, 
+                "green": 0.0, 
+                "red": 0.0
               }, 
               "distance": 11.0, 
               "enabled": true, 
@@ -1023,40 +1137,40 @@ which contains all the various layer types and attributes expressed by the JSON 
               "mappingShape": {
                 "curve": [
                   {
-                    "horizontal": 0, 
-                    "vertical": 0
+                    "horizontal": 0.0, 
+                    "vertical": 0.0
                   }, 
                   {
-                    "horizontal": 32, 
-                    "vertical": 7
+                    "horizontal": 32.0, 
+                    "vertical": 7.0
                   }, 
                   {
-                    "horizontal": 64, 
-                    "vertical": 38
+                    "horizontal": 64.0, 
+                    "vertical": 38.0
                   }, 
                   {
-                    "horizontal": 96, 
-                    "vertical": 101
+                    "horizontal": 96.0, 
+                    "vertical": 101.0
                   }, 
                   {
-                    "horizontal": 128, 
-                    "vertical": 166
+                    "horizontal": 128.0, 
+                    "vertical": 166.0
                   }, 
                   {
-                    "horizontal": 159, 
-                    "vertical": 209
+                    "horizontal": 159.0, 
+                    "vertical": 209.0
                   }, 
                   {
-                    "horizontal": 191, 
-                    "vertical": 235
+                    "horizontal": 191.0, 
+                    "vertical": 235.0
                   }, 
                   {
-                    "horizontal": 223, 
-                    "vertical": 248
+                    "horizontal": 223.0, 
+                    "vertical": 248.0
                   }, 
                   {
-                    "horizontal": 255, 
-                    "vertical": 255
+                    "horizontal": 255.0, 
+                    "vertical": 255.0
                   }
                 ], 
                 "name": "Gaussian"
@@ -1072,9 +1186,9 @@ which contains all the various layer types and attributes expressed by the JSON 
               "blur": 5.0, 
               "chokeMatte": 0.0, 
               "color": {
-                "blue": 0, 
-                "green": 0, 
-                "red": 0
+                "blue": 0.0, 
+                "green": 0.0, 
+                "red": 0.0
               }, 
               "distance": 5.0, 
               "enabled": true, 
@@ -1095,12 +1209,12 @@ which contains all the various layer types and attributes expressed by the JSON 
               "transferSpec": {
                 "curve": [
                   {
-                    "horizontal": 0, 
-                    "vertical": 0
+                    "horizontal": 0.0, 
+                    "vertical": 0.0
                   }, 
                   {
-                    "horizontal": 255, 
-                    "vertical": 255
+                    "horizontal": 255.0, 
+                    "vertical": 255.0
                   }
                 ], 
                 "name": "Linear"
@@ -1112,12 +1226,13 @@ which contains all the various layer types and attributes expressed by the JSON 
               "units": "percentUnit", 
               "value": 100.0
             }
-          }
+          }, 
+          "layerID": 15
         }, 
         {
           "FXRefPoint": {
-            "horizontal": 0, 
-            "vertical": 141
+            "horizontal": 0.0, 
+            "vertical": 141.0
           }, 
           "blendOptions": {
             "opacity": {
@@ -1135,9 +1250,9 @@ which contains all the various layer types and attributes expressed by the JSON 
               "blur": 5.0, 
               "enabled": true, 
               "highlightColor": {
-                "blue": 255, 
-                "green": 255, 
-                "red": 255
+                "blue": 255.0, 
+                "green": 255.0, 
+                "red": 255.0
               }, 
               "highlightMode": "screen", 
               "highlightOpacity": {
@@ -1153,9 +1268,9 @@ which contains all the various layer types and attributes expressed by the JSON 
                 "value": 120.0
               }, 
               "shadowColor": {
-                "blue": 0, 
-                "green": 0, 
-                "red": 0
+                "blue": 0.0, 
+                "green": 0.0, 
+                "red": 0.0
               }, 
               "shadowMode": "multiply", 
               "shadowOpacity": {
@@ -1170,12 +1285,12 @@ which contains all the various layer types and attributes expressed by the JSON 
               "transferSpec": {
                 "curve": [
                   {
-                    "horizontal": 0, 
-                    "vertical": 0
+                    "horizontal": 0.0, 
+                    "vertical": 0.0
                   }, 
                   {
-                    "horizontal": 255, 
-                    "vertical": 255
+                    "horizontal": 255.0, 
+                    "vertical": 255.0
                   }
                 ], 
                 "name": "Linear"
@@ -1196,9 +1311,9 @@ which contains all the various layer types and attributes expressed by the JSON 
                 "colors": [
                   {
                     "color": {
-                      "blue": 0, 
-                      "green": 0, 
-                      "red": 0
+                      "blue": 0.0, 
+                      "green": 0.0, 
+                      "red": 0.0
                     }, 
                     "location": 0, 
                     "midpoint": 50, 
@@ -1206,9 +1321,9 @@ which contains all the various layer types and attributes expressed by the JSON 
                   }, 
                   {
                     "color": {
-                      "blue": 255, 
-                      "green": 255, 
-                      "red": 255
+                      "blue": 255.0, 
+                      "green": 255.0, 
+                      "red": 255.0
                     }, 
                     "location": 4096, 
                     "midpoint": 50, 
@@ -1216,7 +1331,7 @@ which contains all the various layer types and attributes expressed by the JSON 
                   }
                 ], 
                 "gradientForm": "customStops", 
-                "interfaceIconFrameDimmed": 4096, 
+                "interfaceIconFrameDimmed": 4096.0, 
                 "name": "Two Color", 
                 "transparency": [
                   {
@@ -1265,6 +1380,7 @@ which contains all the various layer types and attributes expressed by the JSON 
               "value": 100.0
             }
           }, 
+          "layerID": 8, 
           "vectorMask": {
             "offset": {
               "horizontal": 310, 
@@ -1276,27 +1392,29 @@ which contains all the various layer types and attributes expressed by the JSON 
           "blendOptions": {
             "mode": "passThrough"
           }, 
-          "enabled": true
+          "enabled": true, 
+          "layerID": 11
         }, 
         {
           "FXRefPoint": {
-            "horizontal": -104, 
-            "vertical": -105
+            "horizontal": -104.0, 
+            "vertical": -105.0
           }, 
           "enabled": true, 
+          "layerID": 20, 
           "layerSpecific": {
             "textLayerSettings": {
               "textLayerSettingsWarpRect": [
-                0, 
-                0, 
-                0, 
-                0
+                0.0, 
+                0.0, 
+                0.0, 
+                0.0
               ], 
-              "warpPerspective": 0, 
-              "warpPerspectiveOther": 0, 
+              "warpPerspective": 0.0, 
+              "warpPerspectiveOther": 0.0, 
               "warpRotate": "horizontal", 
               "warpStyle": "warpNone", 
-              "warpValue": 0
+              "warpValue": 0.0
             }
           }, 
           "offset": {
@@ -1310,35 +1428,15 @@ which contains all the various layer types and attributes expressed by the JSON 
       "visibility": false
     }
   ], 
-  "file": "/Users/twright/Dropbox/PhotoshopGenerator/twright/Documentation/Shapes.psd", 
-  "generatorSettings": {
-    "bla": true, 
-    "layerTime": 2147483.647
-  }, 
+  "count": 2, 
+  "file": "Shapes.psd", 
+  "generatorSettings": false, 
   "globalLight": {
     "altitude": 30, 
     "angle": 120
   }, 
-  "id": 1134, 
+  "id": 35, 
   "layers": [
-    {
-      "bounds": {
-        "bottom": 0, 
-        "left": 0, 
-        "right": 0, 
-        "top": 0
-      }, 
-      "generatorSettings": {
-        "bla": true, 
-        "layerTime": 2147483.647
-      }, 
-      "id": 77, 
-      "index": 41, 
-      "name": "13. Generator Metadata", 
-      "pixels": true, 
-      "type": "layer", 
-      "visible": true
-    }, 
     {
       "blendOptions": {
         "opacity": {
@@ -1347,39 +1445,43 @@ which contains all the various layer types and attributes expressed by the JSON 
         }
       }, 
       "bounds": {
-        "bottom": 94, 
-        "left": 6, 
-        "right": 165, 
-        "top": 8
+        "bottom": 93.0, 
+        "left": 8.0, 
+        "right": 163.0, 
+        "top": 9.28125
       }, 
+      "clipped": false, 
       "fill": {
         "class": "solidColorLayer", 
         "color": {
-          "blue": 242.681, 
-          "green": 190.748, 
-          "red": 0
+          "blue": 242.680529, 
+          "green": 190.747697, 
+          "red": 0.0
         }
       }, 
       "generatorSettings": false, 
       "id": 49, 
       "index": 40, 
+      "mask": {
+        "removed": true
+      }, 
       "name": "12. Shapes", 
       "path": {
         "bounds": {
-          "bottom": 94, 
-          "left": 7, 
-          "right": 164, 
-          "top": 8.268
+          "bottom": 93.0, 
+          "left": 8.0, 
+          "right": 163.0, 
+          "top": 9.28125
         }, 
         "defaultFill": false, 
         "pathComponents": [
           {
             "origin": {
               "bounds": {
-                "bottom": 93, 
-                "left": 13, 
-                "right": 54, 
-                "top": 53
+                "bottom": 92.0, 
+                "left": 14.0, 
+                "right": 53.0, 
+                "top": 54.0
               }, 
               "type": "rect"
             }, 
@@ -1417,18 +1519,33 @@ which contains all the various layer types and attributes expressed by the JSON 
             ]
           }, 
           {
-            "origin": {
+            "fakedOrigin": {
               "bounds": {
-                "bottom": 94, 
-                "left": 62, 
-                "right": 103, 
-                "top": 57
+                "bottom": 93.0, 
+                "left": 63.0, 
+                "right": 102.0, 
+                "top": 58.0
               }, 
               "radii": [
-                10, 
-                10, 
-                10, 
-                10
+                9.999992, 
+                9.999992, 
+                10.000022, 
+                10.000022
+              ], 
+              "type": "roundedRect"
+            }, 
+            "origin": {
+              "bounds": {
+                "bottom": 93.0, 
+                "left": 63.0, 
+                "right": 102.0, 
+                "top": 58.0
+              }, 
+              "radii": [
+                10.0, 
+                10.0, 
+                10.0, 
+                10.0
               ], 
               "type": "roundedRect"
             }, 
@@ -1556,10 +1673,10 @@ which contains all the various layer types and attributes expressed by the JSON 
           {
             "origin": {
               "bounds": {
-                "bottom": 46, 
-                "left": 7, 
-                "right": 62, 
-                "top": 11
+                "bottom": 45.0, 
+                "left": 8.0, 
+                "right": 61.0, 
+                "top": 12.0
               }, 
               "type": "ellipse"
             }, 
@@ -1631,10 +1748,10 @@ which contains all the various layer types and attributes expressed by the JSON 
           {
             "origin": {
               "bounds": {
-                "bottom": 55.412, 
-                "left": 95.985, 
-                "right": 141.071, 
-                "top": 8.268
+                "bottom": 54.40625, 
+                "left": 97.0, 
+                "right": 140.0625, 
+                "top": 9.28125
               }, 
               "type": "unknown"
             }, 
@@ -1681,10 +1798,10 @@ which contains all the various layer types and attributes expressed by the JSON 
           {
             "origin": {
               "bounds": {
-                "bottom": 48.307, 
-                "left": 61.605, 
-                "right": 92.395, 
-                "top": 9.693
+                "bottom": 47.3125, 
+                "left": 62.59375, 
+                "right": 91.40625, 
+                "top": 10.6875
               }, 
               "type": "unknown"
             }, 
@@ -1729,10 +1846,10 @@ which contains all the various layer types and attributes expressed by the JSON 
           {
             "origin": {
               "bounds": {
-                "bottom": 92, 
-                "left": 108, 
-                "right": 164, 
-                "top": 52
+                "bottom": 91.0, 
+                "left": 109.0, 
+                "right": 163.0, 
+                "top": 53.0
               }, 
               "type": "unknown"
             }, 
@@ -1858,17 +1975,18 @@ which contains all the various layer types and attributes expressed by the JSON 
         "transparencyShapesLayer": false
       }, 
       "bounds": {
-        "bottom": 360, 
-        "left": 0, 
-        "right": 504, 
-        "top": 0
+        "bottom": 360.0, 
+        "left": 0.0, 
+        "right": 504.0, 
+        "top": 0.0
       }, 
       "boundsWithFX": {
-        "bottom": 440, 
-        "left": -86, 
-        "right": 590, 
-        "top": -80
+        "bottom": 397.0, 
+        "left": -36.0, 
+        "right": 541.0, 
+        "top": -36.0
       }, 
+      "clipped": false, 
       "generatorSettings": false, 
       "id": 35, 
       "index": 39, 
@@ -1877,10 +1995,16 @@ which contains all the various layer types and attributes expressed by the JSON 
           "align": false, 
           "antiAlias": true, 
           "antialiasGloss": true, 
+          "bevelDirection": "stampIn", 
           "bevelStyle": "pillowEmboss", 
           "bevelTechnique": "preciseMatte", 
           "blur": 51.0, 
           "enabled": true, 
+          "highlightColor": {
+            "blue": 255.0, 
+            "green": 255.0, 
+            "red": 255.0
+          }, 
           "highlightMode": "colorDodge", 
           "highlightOpacity": {
             "units": "percentUnit", 
@@ -1906,9 +2030,18 @@ which contains all the various layer types and attributes expressed by the JSON 
             "ID": "52a93427-f5d6-1172-a989-8dc82a43aa51", 
             "name": "$$$/Presets/Patterns/Patterns_pat/Laidhorizontal=Laid-horizontal"
           }, 
+          "phase": {
+            "horizontal": 0.0, 
+            "vertical": 0.0
+          }, 
           "scale": {
             "units": "percentUnit", 
             "value": 65.0
+          }, 
+          "shadowColor": {
+            "blue": 0.0, 
+            "green": 0.0, 
+            "red": 0.0
           }, 
           "shadowMode": "darken", 
           "shadowOpacity": {
@@ -1916,6 +2049,10 @@ which contains all the various layer types and attributes expressed by the JSON 
             "value": 59.0
           }, 
           "softness": 2.0, 
+          "strengthRatio": {
+            "units": "percentUnit", 
+            "value": 100.0
+          }, 
           "textureDepth": {
             "units": "percentUnit", 
             "value": 34.0
@@ -1923,44 +2060,76 @@ which contains all the various layer types and attributes expressed by the JSON 
           "transferSpec": {
             "name": "Cove - Deep"
           }, 
-          "useGlobalAngle": false
+          "useGlobalAngle": false, 
+          "useShape": true, 
+          "useTexture": true
         }, 
         "chromeFX": {
           "antiAlias": true, 
           "blur": 76.0, 
           "color": {
-            "blue": 0.004, 
-            "green": 0.004, 
-            "red": 255
+            "blue": 0.003891, 
+            "green": 0.003891, 
+            "red": 255.0
           }, 
+          "distance": 11.0, 
           "enabled": true, 
           "invert": false, 
-          "mode": "overlay"
+          "localLightingAngle": {
+            "units": "angleUnit", 
+            "value": 19.0
+          }, 
+          "mappingShape": {
+            "name": "Gaussian"
+          }, 
+          "mode": "overlay", 
+          "opacity": {
+            "units": "percentUnit", 
+            "value": 50.0
+          }
         }, 
         "dropShadow": {
+          "antiAlias": false, 
+          "blur": 5.0, 
+          "chokeMatte": 0.0, 
+          "color": {
+            "blue": 0.0, 
+            "green": 0.0, 
+            "red": 0.0
+          }, 
+          "distance": 5.0, 
           "enabled": true, 
           "layerConceals": false, 
+          "localLightingAngle": {
+            "units": "angleUnit", 
+            "value": 120.0
+          }, 
           "mode": "colorBurn", 
           "noise": {
             "units": "percentUnit", 
             "value": 14.0
           }, 
+          "opacity": {
+            "units": "percentUnit", 
+            "value": 75.0
+          }, 
           "transferSpec": {
             "curve": [
               {
-                "horizontal": 0, 
-                "vertical": 0
+                "horizontal": 0.0, 
+                "vertical": 0.0
               }, 
               {
-                "horizontal": 130, 
-                "vertical": 100
+                "horizontal": 130.0, 
+                "vertical": 100.0
               }, 
               {
-                "horizontal": 255, 
-                "vertical": 255
+                "horizontal": 255.0, 
+                "vertical": 255.0
               }
             ]
-          }
+          }, 
+          "useGlobalAngle": true
         }, 
         "frameFX": {
           "align": true, 
@@ -1969,9 +2138,9 @@ which contains all the various layer types and attributes expressed by the JSON 
             "value": 0.0
           }, 
           "color": {
-            "blue": 0.004, 
-            "green": 0.004, 
-            "red": 255
+            "blue": 0.003891, 
+            "green": 0.003891, 
+            "red": 255.0
           }, 
           "dither": false, 
           "enabled": true, 
@@ -1979,9 +2148,9 @@ which contains all the various layer types and attributes expressed by the JSON 
             "colors": [
               {
                 "color": {
-                  "blue": 0, 
-                  "green": 0, 
-                  "red": 0
+                  "blue": 0.0, 
+                  "green": 0.0, 
+                  "red": 0.0
                 }, 
                 "location": 0, 
                 "midpoint": 50, 
@@ -1989,9 +2158,9 @@ which contains all the various layer types and attributes expressed by the JSON 
               }, 
               {
                 "color": {
-                  "blue": 255, 
-                  "green": 255, 
-                  "red": 255
+                  "blue": 255.0, 
+                  "green": 255.0, 
+                  "red": 255.0
                 }, 
                 "location": 4096, 
                 "midpoint": 50, 
@@ -1999,7 +2168,7 @@ which contains all the various layer types and attributes expressed by the JSON 
               }
             ], 
             "gradientForm": "customStops", 
-            "interfaceIconFrameDimmed": 4096, 
+            "interfaceIconFrameDimmed": 4096.0, 
             "name": "Two Color", 
             "transparency": [
               {
@@ -2047,16 +2216,88 @@ which contains all the various layer types and attributes expressed by the JSON 
         }, 
         "gradientFill": {
           "align": false, 
+          "angle": {
+            "units": "angleUnit", 
+            "value": 90.0
+          }, 
+          "dither": false, 
           "enabled": true, 
+          "gradient": {
+            "colors": [
+              {
+                "color": {
+                  "blue": 0.0, 
+                  "green": 0.0, 
+                  "red": 0.0
+                }, 
+                "location": 0, 
+                "midpoint": 50, 
+                "type": "userStop"
+              }, 
+              {
+                "color": {
+                  "blue": 255.0, 
+                  "green": 255.0, 
+                  "red": 255.0
+                }, 
+                "location": 4096, 
+                "midpoint": 50, 
+                "type": "userStop"
+              }
+            ], 
+            "gradientForm": "customStops", 
+            "interfaceIconFrameDimmed": 4096.0, 
+            "name": "Two Color", 
+            "transparency": [
+              {
+                "location": 0, 
+                "midpoint": 50, 
+                "opacity": {
+                  "units": "percentUnit", 
+                  "value": 100.0
+                }
+              }, 
+              {
+                "location": 4096, 
+                "midpoint": 50, 
+                "opacity": {
+                  "units": "percentUnit", 
+                  "value": 100.0
+                }
+              }
+            ]
+          }, 
           "mode": "dissolve", 
+          "offset": {
+            "horizontal": {
+              "units": "percentUnit", 
+              "value": 0.0
+            }, 
+            "vertical": {
+              "units": "percentUnit", 
+              "value": 0.0
+            }
+          }, 
           "opacity": {
             "units": "percentUnit", 
             "value": 59.0
-          }
+          }, 
+          "reverse": false, 
+          "scale": {
+            "units": "percentUnit", 
+            "value": 100.0
+          }, 
+          "type": "linear"
         }, 
         "innerGlow": {
+          "antiAlias": false, 
           "blur": 43.0, 
           "chokeMatte": 17.0, 
+          "color": {
+            "blue": 189.997101, 
+            "green": 255.0, 
+            "red": 255.0
+          }, 
           "enabled": true, 
           "glowTechnique": "preciseMatte", 
           "innerGlowSource": "centerGlow", 
@@ -2065,15 +2306,31 @@ which contains all the various layer types and attributes expressed by the JSON 
             "value": 56.0
           }, 
           "mode": "softLight", 
+          "noise": {
+            "units": "percentUnit", 
+            "value": 0.0
+          }, 
+          "opacity": {
+            "units": "percentUnit", 
+            "value": 75.0
+          }, 
           "shadingNoise": {
             "units": "percentUnit", 
             "value": 23.0
+          }, 
+          "transferSpec": {
+            "name": "Linear"
           }
         }, 
         "innerShadow": {
           "antiAlias": true, 
           "blur": 24.0, 
           "chokeMatte": 8.0, 
+          "color": {
+            "blue": 0.0, 
+            "green": 0.0, 
+            "red": 0.0
+          }, 
           "distance": 22.0, 
           "enabled": true, 
           "localLightingAngle": {
@@ -2085,20 +2342,39 @@ which contains all the various layer types and attributes expressed by the JSON 
             "units": "percentUnit", 
             "value": 16.0
           }, 
+          "opacity": {
+            "units": "percentUnit", 
+            "value": 75.0
+          }, 
           "transferSpec": {
             "name": "Cove - Deep"
           }, 
           "useGlobalAngle": false
         }, 
         "outerGlow": {
+          "antiAlias": false, 
           "blur": 35.0, 
           "chokeMatte": 14.0, 
+          "color": {
+            "blue": 189.997101, 
+            "green": 255.0, 
+            "red": 255.0
+          }, 
           "enabled": true, 
+          "glowTechnique": "softMatte", 
           "inputRange": {
             "units": "percentUnit", 
             "value": 36.0
           }, 
           "mode": "colorDodge", 
+          "noise": {
+            "units": "percentUnit", 
+            "value": 0.0
+          }, 
+          "opacity": {
+            "units": "percentUnit", 
+            "value": 75.0
+          }, 
           "shadingNoise": {
             "units": "percentUnit", 
             "value": 21.0
@@ -2109,9 +2385,9 @@ which contains all the various layer types and attributes expressed by the JSON 
         }, 
         "solidFill": {
           "color": {
-            "blue": 255, 
-            "green": 0.004, 
-            "red": 65.988
+            "blue": 255.0, 
+            "green": 0.003891, 
+            "red": 65.988323
           }, 
           "enabled": true, 
           "mode": "dissolve", 
@@ -2120,6 +2396,9 @@ which contains all the various layer types and attributes expressed by the JSON 
             "value": 71.0
           }
         }
+      }, 
+      "mask": {
+        "removed": true
       }, 
       "name": "11. Blending & FX", 
       "pixels": true, 
@@ -2131,25 +2410,30 @@ which contains all the various layer types and attributes expressed by the JSON 
         "mode": "passThrough"
       }, 
       "bounds": {
-        "bottom": 0, 
-        "left": 0, 
-        "right": 0, 
-        "top": 0
+        "bottom": 0.0, 
+        "left": 0.0, 
+        "right": 0.0, 
+        "top": 0.0
       }, 
+      "clipped": false, 
       "generatorSettings": false, 
       "id": 28, 
       "index": 38, 
       "layers": [
         {
           "bounds": {
-            "bottom": 0, 
-            "left": 0, 
-            "right": 0, 
-            "top": 0
+            "bottom": 0.0, 
+            "left": 0.0, 
+            "right": 0.0, 
+            "top": 0.0
           }, 
+          "clipped": false, 
           "generatorSettings": false, 
           "id": 38, 
           "index": 37, 
+          "mask": {
+            "removed": true
+          }, 
           "name": "10c. \"Quotes\" '", 
           "pixels": true, 
           "type": "layer", 
@@ -2157,14 +2441,18 @@ which contains all the various layer types and attributes expressed by the JSON 
         }, 
         {
           "bounds": {
-            "bottom": 0, 
-            "left": 0, 
-            "right": 0, 
-            "top": 0
+            "bottom": 0.0, 
+            "left": 0.0, 
+            "right": 0.0, 
+            "top": 0.0
           }, 
+          "clipped": false, 
           "generatorSettings": false, 
           "id": 36, 
           "index": 36, 
+          "mask": {
+            "removed": true
+          }, 
           "name": "10b. /Slashes/,Comma", 
           "pixels": true, 
           "type": "layer", 
@@ -2172,34 +2460,45 @@ which contains all the various layer types and attributes expressed by the JSON 
         }, 
         {
           "bounds": {
-            "bottom": 0, 
-            "left": 0, 
-            "right": 0, 
-            "top": 0
+            "bottom": 0.0, 
+            "left": 0.0, 
+            "right": 0.0, 
+            "top": 0.0
           }, 
+          "clipped": false, 
           "generatorSettings": false, 
           "id": 30, 
           "index": 35, 
+          "mask": {
+            "removed": true
+          }, 
           "name": "10a. Unicode \ud83d\ude0e \u261e \u2116", 
           "pixels": true, 
           "type": "layer", 
           "visible": false
         }
       ], 
+      "mask": {
+        "removed": true
+      }, 
       "name": "10. Layer Names", 
       "type": "layerSection", 
       "visible": true
     }, 
     {
       "bounds": {
-        "bottom": 0, 
-        "left": 0, 
-        "right": 0, 
-        "top": 0
+        "bottom": 0.0, 
+        "left": 0.0, 
+        "right": 0.0, 
+        "top": 0.0
       }, 
+      "clipped": false, 
       "generatorSettings": false, 
       "id": 26, 
       "index": 33, 
+      "mask": {
+        "removed": true
+      }, 
       "name": "9. Locked", 
       "pixels": true, 
       "protection": {
@@ -2210,39 +2509,41 @@ which contains all the various layer types and attributes expressed by the JSON 
     }, 
     {
       "bounds": {
-        "bottom": 0, 
-        "left": 0, 
-        "right": 0, 
-        "top": 0
+        "bottom": 0.0, 
+        "left": 0.0, 
+        "right": 0.0, 
+        "top": 0.0
       }, 
+      "clipped": false, 
       "generatorSettings": false, 
       "id": 33, 
       "index": 32, 
       "mask": {
         "bounds": {
-          "bottom": 0, 
-          "left": 0, 
-          "right": 0, 
-          "top": 0
-        }
+          "bottom": 366, 
+          "left": -6, 
+          "right": 510, 
+          "top": -6
+        }, 
+        "extendWithWhite": true
       }, 
       "name": "8. Masks", 
       "path": {
         "bounds": {
-          "bottom": 233, 
-          "left": 134, 
-          "right": 394, 
-          "top": 94
+          "bottom": 232.0, 
+          "left": 135.0, 
+          "right": 393.0, 
+          "top": 95.0
         }, 
         "defaultFill": false, 
         "pathComponents": [
           {
             "origin": {
               "bounds": {
-                "bottom": 233, 
-                "left": 134, 
-                "right": 394, 
-                "top": 94
+                "bottom": 232.0, 
+                "left": 135.0, 
+                "right": 393.0, 
+                "top": 95.0
               }, 
               "type": "ellipse"
             }, 
@@ -2319,16 +2620,56 @@ which contains all the various layer types and attributes expressed by the JSON 
     }, 
     {
       "bounds": {
-        "bottom": 99, 
-        "left": 161, 
-        "right": 458, 
-        "top": 22
+        "bottom": 99.0, 
+        "left": 161.0, 
+        "right": 458.0, 
+        "top": 22.0
       }, 
+      "clipped": false, 
       "generatorSettings": false, 
       "id": 20, 
       "index": 31, 
+      "mask": {
+        "removed": true
+      }, 
       "name": "7. Text", 
       "text": {
+        "boundingBox": {
+          "bottom": {
+            "units": "pointsUnit", 
+            "value": 51.650009
+          }, 
+          "left": {
+            "units": "pointsUnit", 
+            "value": -125.019531
+          }, 
+          "right": {
+            "units": "pointsUnit", 
+            "value": 124.019928
+          }, 
+          "top": {
+            "units": "pointsUnit", 
+            "value": -9.0
+          }
+        }, 
+        "bounds": {
+          "bottom": {
+            "units": "pointsUnit", 
+            "value": 79.29512
+          }, 
+          "left": {
+            "units": "pointsUnit", 
+            "value": -125.019531
+          }, 
+          "right": {
+            "units": "pointsUnit", 
+            "value": 125.719925
+          }, 
+          "top": {
+            "units": "pointsUnit", 
+            "value": -10.303711
+          }
+        }, 
         "paragraphStyleRange": [
           {
             "from": 0, 
@@ -2370,15 +2711,48 @@ which contains all the various layer types and attributes expressed by the JSON 
           }
         }, 
         "textKey": "This is 12 pt Helvetica \rThis is 14 pt Times Bold\rJustify:Center, Leading:24, Tracking:50\r", 
+        "textShape": [
+          {
+            "base": {
+              "horizontal": 0.0, 
+              "vertical": 0.0
+            }, 
+            "char": "paint", 
+            "columnCount": 1, 
+            "columnGutter": {
+              "units": "pointsUnit", 
+              "value": 0.0
+            }, 
+            "firstBaselineMinimum": {
+              "units": "pointsUnit", 
+              "value": 0.0
+            }, 
+            "frameBaselineAlignment": "alignByAscent", 
+            "orientation": "horizontal", 
+            "rowCount": 1, 
+            "rowGutter": {
+              "units": "pointsUnit", 
+              "value": 0.0
+            }, 
+            "rowMajorOrder": true, 
+            "spacing": {
+              "units": "pointsUnit", 
+              "value": 0.0
+            }, 
+            "transform": {
+              "tx": 0.0, 
+              "ty": 0.0, 
+              "xx": 1.0, 
+              "xy": 0.0, 
+              "yx": 0.0, 
+              "yy": 1.0
+            }
+          }
+        ], 
         "textStyleRange": [
           {
             "from": 0, 
             "textStyle": {
-              "color": {
-                "blue": 0, 
-                "green": 0, 
-                "red": 0
-              }, 
               "fontName": "Helvetica", 
               "fontStyleName": "Regular", 
               "leading": {
@@ -2396,11 +2770,6 @@ which contains all the various layer types and attributes expressed by the JSON 
           {
             "from": 25, 
             "textStyle": {
-              "color": {
-                "blue": 0, 
-                "green": 0, 
-                "red": 0
-              }, 
               "fontName": "Times", 
               "fontStyleName": "Regular", 
               "leading": {
@@ -2418,33 +2787,6 @@ which contains all the various layer types and attributes expressed by the JSON 
           {
             "from": 25, 
             "textStyle": {
-              "color": {
-                "blue": 0, 
-                "green": 0, 
-                "red": 0
-              }, 
-              "fontName": "Times", 
-              "fontStyleName": "Regular", 
-              "leading": {
-                "units": "pointsUnit", 
-                "value": 24.0
-              }, 
-              "size": {
-                "units": "pointsUnit", 
-                "value": 14.0
-              }, 
-              "tracking": 50
-            }, 
-            "to": 91
-          }, 
-          {
-            "from": 25, 
-            "textStyle": {
-              "color": {
-                "blue": 0, 
-                "green": 0, 
-                "red": 0
-              }, 
               "fontName": "Times", 
               "fontStyleName": "Regular", 
               "leading": {
@@ -2461,19 +2803,19 @@ which contains all the various layer types and attributes expressed by the JSON 
           }
         ], 
         "transform": {
-          "tx": 0, 
-          "ty": 0, 
-          "xx": 1.064, 
-          "xy": -0.074, 
-          "yx": 0.078, 
-          "yy": 1.118
+          "tx": 0.0, 
+          "ty": 0.0, 
+          "xx": 1.064395, 
+          "xy": -0.074483, 
+          "yx": 0.078232, 
+          "yy": 1.117961
         }, 
         "warp": {
-          "warpPerspective": 11, 
-          "warpPerspectiveOther": 10, 
+          "warpPerspective": 11.0, 
+          "warpPerspectiveOther": 10.0, 
           "warpRotate": "horizontal", 
           "warpStyle": "warpArc", 
-          "warpValue": -11
+          "warpValue": -11.0
         }
       }, 
       "type": "textLayer", 
@@ -2484,11 +2826,12 @@ which contains all the various layer types and attributes expressed by the JSON 
         "mode": "passThrough"
       }, 
       "bounds": {
-        "bottom": 360, 
-        "left": 0, 
-        "right": 504, 
-        "top": 0
+        "bottom": 360.0, 
+        "left": 0.0, 
+        "right": 504.0, 
+        "top": 0.0
       }, 
+      "clipped": false, 
       "generatorSettings": false, 
       "id": 51, 
       "index": 30, 
@@ -2499,14 +2842,18 @@ which contains all the various layer types and attributes expressed by the JSON 
             "presetKind": "presetKindDefault"
           }, 
           "bounds": {
-            "bottom": 0, 
-            "left": 0, 
-            "right": 0, 
-            "top": 0
+            "bottom": 360.0, 
+            "left": 0.0, 
+            "right": 504.0, 
+            "top": 0.0
           }, 
+          "clipped": false, 
           "generatorSettings": false, 
           "id": 73, 
           "index": 29, 
+          "mask": {
+            "removed": true
+          }, 
           "name": "6q. Selective Color", 
           "type": "adjustmentLayer", 
           "visible": true
@@ -2518,9 +2865,9 @@ which contains all the various layer types and attributes expressed by the JSON 
               "colors": [
                 {
                   "color": {
-                    "blue": 0, 
-                    "green": 0, 
-                    "red": 255
+                    "blue": 0.0, 
+                    "green": 0.0, 
+                    "red": 255.0
                   }, 
                   "location": 0, 
                   "midpoint": 50, 
@@ -2528,9 +2875,9 @@ which contains all the various layer types and attributes expressed by the JSON 
                 }, 
                 {
                   "color": {
-                    "blue": 255, 
-                    "green": 255, 
-                    "red": 255
+                    "blue": 255.0, 
+                    "green": 255.0, 
+                    "red": 255.0
                   }, 
                   "location": 4096, 
                   "midpoint": 50, 
@@ -2538,7 +2885,7 @@ which contains all the various layer types and attributes expressed by the JSON 
                 }
               ], 
               "gradientForm": "customStops", 
-              "interfaceIconFrameDimmed": 4096, 
+              "interfaceIconFrameDimmed": 4096.0, 
               "name": "Foreground to Background", 
               "transparency": [
                 {
@@ -2561,14 +2908,18 @@ which contains all the various layer types and attributes expressed by the JSON 
             }
           }, 
           "bounds": {
-            "bottom": 0, 
-            "left": 0, 
-            "right": 0, 
-            "top": 0
+            "bottom": 360.0, 
+            "left": 0.0, 
+            "right": 504.0, 
+            "top": 0.0
           }, 
+          "clipped": false, 
           "generatorSettings": false, 
           "id": 72, 
           "index": 28, 
+          "mask": {
+            "removed": true
+          }, 
           "name": "6p. Gradient Map", 
           "type": "adjustmentLayer", 
           "visible": true
@@ -2579,14 +2930,18 @@ which contains all the various layer types and attributes expressed by the JSON 
             "level": 128
           }, 
           "bounds": {
-            "bottom": 0, 
-            "left": 0, 
-            "right": 0, 
-            "top": 0
+            "bottom": 360.0, 
+            "left": 0.0, 
+            "right": 504.0, 
+            "top": 0.0
           }, 
+          "clipped": false, 
           "generatorSettings": false, 
           "id": 71, 
           "index": 27, 
+          "mask": {
+            "removed": true
+          }, 
           "name": "6o. Threshold", 
           "type": "adjustmentLayer", 
           "visible": true
@@ -2597,42 +2952,54 @@ which contains all the various layer types and attributes expressed by the JSON 
             "levels": 4
           }, 
           "bounds": {
-            "bottom": 0, 
-            "left": 0, 
-            "right": 0, 
-            "top": 0
+            "bottom": 360.0, 
+            "left": 0.0, 
+            "right": 504.0, 
+            "top": 0.0
           }, 
+          "clipped": false, 
           "generatorSettings": false, 
           "id": 70, 
           "index": 26, 
+          "mask": {
+            "removed": true
+          }, 
           "name": "6n. Posterize", 
           "type": "adjustmentLayer", 
           "visible": true
         }, 
         {
           "bounds": {
-            "bottom": 0, 
-            "left": 0, 
-            "right": 0, 
-            "top": 0
+            "bottom": 360.0, 
+            "left": 0.0, 
+            "right": 504.0, 
+            "top": 0.0
           }, 
+          "clipped": false, 
           "generatorSettings": false, 
           "id": 69, 
           "index": 25, 
+          "mask": {
+            "removed": true
+          }, 
           "name": "6m. Invert", 
           "type": "adjustmentLayer", 
           "visible": true
         }, 
         {
           "bounds": {
-            "bottom": 0, 
-            "left": 0, 
-            "right": 0, 
-            "top": 0
+            "bottom": 360.0, 
+            "left": 0.0, 
+            "right": 504.0, 
+            "top": 0.0
           }, 
+          "clipped": false, 
           "generatorSettings": false, 
           "id": 68, 
           "index": 24, 
+          "mask": {
+            "removed": true
+          }, 
           "name": "6l. Color Lookup", 
           "type": "adjustmentLayer", 
           "visible": true
@@ -2661,14 +3028,18 @@ which contains all the various layer types and attributes expressed by the JSON 
             }
           }, 
           "bounds": {
-            "bottom": 0, 
-            "left": 0, 
-            "right": 0, 
-            "top": 0
+            "bottom": 360.0, 
+            "left": 0.0, 
+            "right": 504.0, 
+            "top": 0.0
           }, 
+          "clipped": false, 
           "generatorSettings": false, 
           "id": 67, 
           "index": 23, 
+          "mask": {
+            "removed": true
+          }, 
           "name": "6k. Channel Mixer", 
           "type": "adjustmentLayer", 
           "visible": true
@@ -2677,22 +3048,26 @@ which contains all the various layer types and attributes expressed by the JSON 
           "adjustment": {
             "class": "photoFilter", 
             "color": {
-              "a": 32, 
-              "b": 120, 
+              "a": 32.0, 
+              "b": 120.0, 
               "luminance": 67.06
             }, 
             "density": 25, 
             "preserveLuminosity": true
           }, 
           "bounds": {
-            "bottom": 0, 
-            "left": 0, 
-            "right": 0, 
-            "top": 0
+            "bottom": 360.0, 
+            "left": 0.0, 
+            "right": 504.0, 
+            "top": 0.0
           }, 
+          "clipped": false, 
           "generatorSettings": false, 
           "id": 66, 
           "index": 22, 
+          "mask": {
+            "removed": true
+          }, 
           "name": "6j. Photo Filter", 
           "type": "adjustmentLayer", 
           "visible": true
@@ -2707,22 +3082,26 @@ which contains all the various layer types and attributes expressed by the JSON 
             "presetKind": "presetKindDefault", 
             "red": 40, 
             "tintColor": {
-              "blue": 179.001, 
-              "green": 211.001, 
-              "red": 225
+              "blue": 179.00116, 
+              "green": 211.000671, 
+              "red": 225.000458
             }, 
             "useTint": false, 
             "yellow": 60
           }, 
           "bounds": {
-            "bottom": 0, 
-            "left": 0, 
-            "right": 0, 
-            "top": 0
+            "bottom": 360.0, 
+            "left": 0.0, 
+            "right": 504.0, 
+            "top": 0.0
           }, 
+          "clipped": false, 
           "generatorSettings": false, 
           "id": 65, 
           "index": 21, 
+          "mask": {
+            "removed": true
+          }, 
           "name": "6i. Black & White", 
           "type": "adjustmentLayer", 
           "visible": true
@@ -2748,14 +3127,18 @@ which contains all the various layer types and attributes expressed by the JSON 
             ]
           }, 
           "bounds": {
-            "bottom": 0, 
-            "left": 0, 
-            "right": 0, 
-            "top": 0
+            "bottom": 360.0, 
+            "left": 0.0, 
+            "right": 504.0, 
+            "top": 0.0
           }, 
+          "clipped": false, 
           "generatorSettings": false, 
           "id": 62, 
           "index": 20, 
+          "mask": {
+            "removed": true
+          }, 
           "name": "6h. Color Balance", 
           "type": "adjustmentLayer", 
           "visible": true
@@ -2767,28 +3150,36 @@ which contains all the various layer types and attributes expressed by the JSON 
             "presetKind": "presetKindDefault"
           }, 
           "bounds": {
-            "bottom": 0, 
-            "left": 0, 
-            "right": 0, 
-            "top": 0
+            "bottom": 360.0, 
+            "left": 0.0, 
+            "right": 504.0, 
+            "top": 0.0
           }, 
+          "clipped": false, 
           "generatorSettings": false, 
           "id": 61, 
           "index": 19, 
+          "mask": {
+            "removed": true
+          }, 
           "name": "6g. Hue/Saturation", 
           "type": "adjustmentLayer", 
           "visible": true
         }, 
         {
           "bounds": {
-            "bottom": 0, 
-            "left": 0, 
-            "right": 0, 
-            "top": 0
+            "bottom": 360.0, 
+            "left": 0.0, 
+            "right": 504.0, 
+            "top": 0.0
           }, 
+          "clipped": false, 
           "generatorSettings": false, 
           "id": 60, 
           "index": 18, 
+          "mask": {
+            "removed": true
+          }, 
           "name": "6f. Vibrance", 
           "type": "adjustmentLayer", 
           "visible": true
@@ -2796,20 +3187,24 @@ which contains all the various layer types and attributes expressed by the JSON 
         {
           "adjustment": {
             "class": "exposure", 
-            "exposure": 0, 
-            "gammaCorrection": 1, 
-            "offset": 0, 
+            "exposure": 0.0, 
+            "gammaCorrection": 1.0, 
+            "offset": 0.0, 
             "presetKind": "presetKindDefault"
           }, 
           "bounds": {
-            "bottom": 0, 
-            "left": 0, 
-            "right": 0, 
-            "top": 0
+            "bottom": 360.0, 
+            "left": 0.0, 
+            "right": 504.0, 
+            "top": 0.0
           }, 
+          "clipped": false, 
           "generatorSettings": false, 
           "id": 59, 
           "index": 17, 
+          "mask": {
+            "removed": true
+          }, 
           "name": "6e. Exposure", 
           "type": "adjustmentLayer", 
           "visible": true
@@ -2820,14 +3215,18 @@ which contains all the various layer types and attributes expressed by the JSON 
             "presetKind": "presetKindDefault"
           }, 
           "bounds": {
-            "bottom": 0, 
-            "left": 0, 
-            "right": 0, 
-            "top": 0
+            "bottom": 360.0, 
+            "left": 0.0, 
+            "right": 504.0, 
+            "top": 0.0
           }, 
+          "clipped": false, 
           "generatorSettings": false, 
           "id": 58, 
           "index": 16, 
+          "mask": {
+            "removed": true
+          }, 
           "name": "6f. Curves", 
           "type": "adjustmentLayer", 
           "visible": true
@@ -2838,14 +3237,18 @@ which contains all the various layer types and attributes expressed by the JSON 
             "presetKind": "presetKindDefault"
           }, 
           "bounds": {
-            "bottom": 0, 
-            "left": 0, 
-            "right": 0, 
-            "top": 0
+            "bottom": 360.0, 
+            "left": 0.0, 
+            "right": 504.0, 
+            "top": 0.0
           }, 
+          "clipped": false, 
           "generatorSettings": false, 
           "id": 57, 
           "index": 15, 
+          "mask": {
+            "removed": true
+          }, 
           "name": "6e. Levels", 
           "type": "adjustmentLayer", 
           "visible": true
@@ -2856,25 +3259,30 @@ which contains all the various layer types and attributes expressed by the JSON 
             "useLegacy": false
           }, 
           "bounds": {
-            "bottom": 0, 
-            "left": 0, 
-            "right": 0, 
-            "top": 0
+            "bottom": 360.0, 
+            "left": 0.0, 
+            "right": 504.0, 
+            "top": 0.0
           }, 
+          "clipped": false, 
           "generatorSettings": false, 
           "id": 56, 
           "index": 14, 
+          "mask": {
+            "removed": true
+          }, 
           "name": "6d. Brightness/Contrast", 
           "type": "adjustmentLayer", 
           "visible": true
         }, 
         {
           "bounds": {
-            "bottom": 360, 
-            "left": 0, 
-            "right": 504, 
-            "top": 0
+            "bottom": 360.0, 
+            "left": 0.0, 
+            "right": 504.0, 
+            "top": 0.0
           }, 
+          "clipped": false, 
           "fill": {
             "class": "patternLayer", 
             "pattern": {
@@ -2885,17 +3293,21 @@ which contains all the various layer types and attributes expressed by the JSON 
           "generatorSettings": false, 
           "id": 55, 
           "index": 13, 
+          "mask": {
+            "removed": true
+          }, 
           "name": "6c. Pattern Fill", 
           "type": "adjustmentLayer", 
           "visible": true
         }, 
         {
           "bounds": {
-            "bottom": 360, 
-            "left": 0, 
-            "right": 504, 
-            "top": 0
+            "bottom": 360.0, 
+            "left": 0.0, 
+            "right": 504.0, 
+            "top": 0.0
           }, 
+          "clipped": false, 
           "fill": {
             "angle": {
               "units": "angleUnit", 
@@ -2906,9 +3318,9 @@ which contains all the various layer types and attributes expressed by the JSON 
               "colors": [
                 {
                   "color": {
-                    "blue": 0.004, 
-                    "green": 0.004, 
-                    "red": 255
+                    "blue": 0.003891, 
+                    "green": 0.003891, 
+                    "red": 255.0
                   }, 
                   "location": 0, 
                   "midpoint": 50, 
@@ -2916,9 +3328,9 @@ which contains all the various layer types and attributes expressed by the JSON 
                 }, 
                 {
                   "color": {
-                    "blue": 0.004, 
-                    "green": 0.004, 
-                    "red": 255
+                    "blue": 0.003891, 
+                    "green": 0.003891, 
+                    "red": 255.0
                   }, 
                   "location": 4096, 
                   "midpoint": 50, 
@@ -2926,7 +3338,7 @@ which contains all the various layer types and attributes expressed by the JSON 
                 }
               ], 
               "gradientForm": "customStops", 
-              "interfaceIconFrameDimmed": 4096, 
+              "interfaceIconFrameDimmed": 4096.0, 
               "name": "Color to Transparent", 
               "transparency": [
                 {
@@ -2952,33 +3364,43 @@ which contains all the various layer types and attributes expressed by the JSON 
           "generatorSettings": false, 
           "id": 54, 
           "index": 12, 
+          "mask": {
+            "removed": true
+          }, 
           "name": "6b. Gradient Fill", 
           "type": "adjustmentLayer", 
           "visible": true
         }, 
         {
           "bounds": {
-            "bottom": 360, 
-            "left": 0, 
-            "right": 504, 
-            "top": 0
+            "bottom": 360.0, 
+            "left": 0.0, 
+            "right": 504.0, 
+            "top": 0.0
           }, 
+          "clipped": false, 
           "fill": {
             "class": "solidColorLayer", 
             "color": {
-              "blue": 0.004, 
-              "green": 0.004, 
-              "red": 255
+              "blue": 0.003891, 
+              "green": 0.003891, 
+              "red": 255.0
             }
           }, 
           "generatorSettings": false, 
           "id": 53, 
           "index": 11, 
+          "mask": {
+            "removed": true
+          }, 
           "name": "6a. Color Fill", 
           "type": "adjustmentLayer", 
           "visible": true
         }
       ], 
+      "mask": {
+        "removed": true
+      }, 
       "name": "6. Adjustments", 
       "type": "layerSection", 
       "visible": false
@@ -2988,11 +3410,12 @@ which contains all the various layer types and attributes expressed by the JSON 
         "mode": "passThrough"
       }, 
       "bounds": {
-        "bottom": 335, 
-        "left": 44, 
-        "right": 482, 
-        "top": 164
+        "bottom": 334.0, 
+        "left": 45.0, 
+        "right": 480.0, 
+        "top": 165.0
       }, 
+      "clipped": false, 
       "generatorSettings": false, 
       "id": 11, 
       "index": 9, 
@@ -3005,17 +3428,24 @@ which contains all the various layer types and attributes expressed by the JSON 
             }
           }, 
           "bounds": {
-            "bottom": 335, 
-            "left": 310, 
-            "right": 482, 
-            "top": 164
+            "bottom": 334.0, 
+            "left": 311.0, 
+            "right": 480.0, 
+            "top": 165.0
           }, 
+          "boundsWithFX": {
+            "bottom": 334.0, 
+            "left": 311.0, 
+            "right": 480.0, 
+            "top": 165.0
+          }, 
+          "clipped": false, 
           "fill": {
             "class": "solidColorLayer", 
             "color": {
-              "blue": 53.996, 
-              "green": 255, 
-              "red": 0.004
+              "blue": 53.99611, 
+              "green": 255.0, 
+              "red": 0.003891
             }
           }, 
           "generatorSettings": false, 
@@ -3023,51 +3453,181 @@ which contains all the various layer types and attributes expressed by the JSON 
           "index": 8, 
           "layerEffects": {
             "bevelEmboss": {
+              "align": true, 
+              "antiAlias": false, 
+              "antialiasGloss": false, 
+              "bevelDirection": "stampIn", 
+              "bevelStyle": "innerBevel", 
+              "bevelTechnique": "softMatte", 
+              "blur": 5.0, 
               "enabled": true, 
+              "highlightColor": {
+                "blue": 255.0, 
+                "green": 255.0, 
+                "red": 255.0
+              }, 
+              "highlightMode": "screen", 
+              "highlightOpacity": {
+                "units": "percentUnit", 
+                "value": 75.0
+              }, 
               "inputRange": {
                 "units": "percentUnit", 
                 "value": 100.0
               }, 
+              "invertTexture": false, 
+              "localLightingAltitude": {
+                "units": "angleUnit", 
+                "value": 30.0
+              }, 
+              "localLightingAngle": {
+                "units": "angleUnit", 
+                "value": 120.0
+              }, 
               "mappingShape": {
                 "curve": [
                   {
-                    "horizontal": 0, 
-                    "vertical": 0
+                    "horizontal": 0.0, 
+                    "vertical": 0.0
                   }, 
                   {
-                    "horizontal": 255, 
-                    "vertical": 255
+                    "horizontal": 255.0, 
+                    "vertical": 255.0
                   }
                 ], 
                 "name": "Default"
-              }
+              }, 
+              "phase": {
+                "horizontal": 0.0, 
+                "vertical": 0.0
+              }, 
+              "scale": {
+                "units": "percentUnit", 
+                "value": 100.0
+              }, 
+              "shadowColor": {
+                "blue": 0.0, 
+                "green": 0.0, 
+                "red": 0.0
+              }, 
+              "shadowMode": "multiply", 
+              "shadowOpacity": {
+                "units": "percentUnit", 
+                "value": 75.0
+              }, 
+              "softness": 0.0, 
+              "strengthRatio": {
+                "units": "percentUnit", 
+                "value": 100.0
+              }, 
+              "textureDepth": {
+                "units": "percentUnit", 
+                "value": 100.0
+              }, 
+              "transferSpec": {
+                "name": "Linear"
+              }, 
+              "useGlobalAngle": true, 
+              "useShape": true, 
+              "useTexture": true
             }, 
             "gradientFill": {
+              "align": true, 
+              "angle": {
+                "units": "angleUnit", 
+                "value": 90.0
+              }, 
+              "dither": false, 
               "enabled": true, 
+              "gradient": {
+                "colors": [
+                  {
+                    "color": {
+                      "blue": 0.0, 
+                      "green": 0.0, 
+                      "red": 0.0
+                    }, 
+                    "location": 0, 
+                    "midpoint": 50, 
+                    "type": "userStop"
+                  }, 
+                  {
+                    "color": {
+                      "blue": 255.0, 
+                      "green": 255.0, 
+                      "red": 255.0
+                    }, 
+                    "location": 4096, 
+                    "midpoint": 50, 
+                    "type": "userStop"
+                  }
+                ], 
+                "gradientForm": "customStops", 
+                "interfaceIconFrameDimmed": 4096.0, 
+                "name": "Two Color", 
+                "transparency": [
+                  {
+                    "location": 0, 
+                    "midpoint": 50, 
+                    "opacity": {
+                      "units": "percentUnit", 
+                      "value": 100.0
+                    }
+                  }, 
+                  {
+                    "location": 4096, 
+                    "midpoint": 50, 
+                    "opacity": {
+                      "units": "percentUnit", 
+                      "value": 100.0
+                    }
+                  }
+                ]
+              }, 
+              "mode": "normal", 
+              "offset": {
+                "horizontal": {
+                  "units": "percentUnit", 
+                  "value": 0.0
+                }, 
+                "vertical": {
+                  "units": "percentUnit", 
+                  "value": 0.0
+                }
+              }, 
               "opacity": {
                 "units": "percentUnit", 
                 "value": 66.0
-              }
+              }, 
+              "reverse": false, 
+              "scale": {
+                "units": "percentUnit", 
+                "value": 100.0
+              }, 
+              "type": "linear"
             }, 
             "masterFXSwitch": false
+          }, 
+          "mask": {
+            "removed": true
           }, 
           "name": "4. Green Shape with Dashed Red Stroke", 
           "path": {
             "bounds": {
-              "bottom": 335, 
-              "left": 310, 
-              "right": 481, 
-              "top": 164
+              "bottom": 334.0, 
+              "left": 311.0, 
+              "right": 480.0, 
+              "top": 165.0
             }, 
             "defaultFill": false, 
             "pathComponents": [
               {
                 "origin": {
                   "bounds": {
-                    "bottom": 335, 
-                    "left": 310, 
-                    "right": 481, 
-                    "top": 164
+                    "bottom": 334.0, 
+                    "left": 311.0, 
+                    "right": 480.0, 
+                    "top": 165.0
                   }, 
                   "type": "ellipse"
                 }, 
@@ -3144,9 +3704,9 @@ which contains all the various layer types and attributes expressed by the JSON 
             "strokeStyleBlendMode": "normal", 
             "strokeStyleContent": {
               "color": {
-                "blue": 0, 
-                "green": 0, 
-                "red": 255
+                "blue": 0.0, 
+                "green": 0.0, 
+                "red": 255.0
               }
             }, 
             "strokeStyleLineAlignment": "strokeStyleAlignInside", 
@@ -3164,12 +3724,12 @@ which contains all the various layer types and attributes expressed by the JSON 
               "units": "pointsUnit", 
               "value": 3.0
             }, 
-            "strokeStyleMiterLimit": 100, 
+            "strokeStyleMiterLimit": 100.0, 
             "strokeStyleOpacity": {
               "units": "percentUnit", 
               "value": 100.0
             }, 
-            "strokeStyleResolution": 72, 
+            "strokeStyleResolution": 72.0, 
             "strokeStyleScaleLock": false, 
             "strokeStyleStrokeAdjust": false, 
             "strokeStyleVersion": 2
@@ -3185,31 +3745,87 @@ which contains all the various layer types and attributes expressed by the JSON 
             }
           }, 
           "bounds": {
-            "bottom": 335, 
-            "left": 44, 
-            "right": 348, 
-            "top": 164
+            "bottom": 334.0, 
+            "left": 45.0, 
+            "right": 347.0, 
+            "top": 165.0
           }, 
+          "boundsWithFX": {
+            "bottom": 334.0, 
+            "left": 45.0, 
+            "right": 347.0, 
+            "top": 165.0
+          }, 
+          "clipped": false, 
           "generatorSettings": false, 
           "id": 15, 
           "index": 7, 
           "layerEffects": {
             "chromeFX": {
-              "enabled": true
+              "antiAlias": false, 
+              "blur": 14.0, 
+              "color": {
+                "blue": 0.0, 
+                "green": 0.0, 
+                "red": 0.0
+              }, 
+              "distance": 11.0, 
+              "enabled": true, 
+              "invert": true, 
+              "localLightingAngle": {
+                "units": "angleUnit", 
+                "value": 19.0
+              }, 
+              "mappingShape": {
+                "name": "Gaussian"
+              }, 
+              "mode": "multiply", 
+              "opacity": {
+                "units": "percentUnit", 
+                "value": 50.0
+              }
             }, 
             "dropShadow": {
-              "enabled": true
+              "antiAlias": false, 
+              "blur": 5.0, 
+              "chokeMatte": 0.0, 
+              "color": {
+                "blue": 0.0, 
+                "green": 0.0, 
+                "red": 0.0
+              }, 
+              "distance": 5.0, 
+              "enabled": true, 
+              "layerConceals": true, 
+              "localLightingAngle": {
+                "units": "angleUnit", 
+                "value": 120.0
+              }, 
+              "mode": "multiply", 
+              "noise": {
+                "units": "percentUnit", 
+                "value": 0.0
+              }, 
+              "opacity": {
+                "units": "percentUnit", 
+                "value": 75.0
+              }, 
+              "transferSpec": {
+                "name": "Linear"
+              }, 
+              "useGlobalAngle": true
             }, 
             "masterFXSwitch": false
           }, 
           "layers": [
             {
               "bounds": {
-                "bottom": 335, 
-                "left": 177, 
-                "right": 348, 
-                "top": 164
+                "bottom": 334.0, 
+                "left": 178.0, 
+                "right": 347.0, 
+                "top": 165.0
               }, 
+              "clipped": false, 
               "fill": {
                 "angle": {
                   "units": "angleUnit", 
@@ -3221,9 +3837,9 @@ which contains all the various layer types and attributes expressed by the JSON 
                   "colors": [
                     {
                       "color": {
-                        "blue": 178, 
-                        "green": 0.004, 
-                        "red": 9.576
+                        "blue": 178.000005, 
+                        "green": 0.003891, 
+                        "red": 9.575876
                       }, 
                       "location": 0, 
                       "midpoint": 50, 
@@ -3231,9 +3847,9 @@ which contains all the various layer types and attributes expressed by the JSON 
                     }, 
                     {
                       "color": {
-                        "blue": 0.027, 
-                        "green": 0.004, 
-                        "red": 255
+                        "blue": 0.027237, 
+                        "green": 0.003891, 
+                        "red": 255.0
                       }, 
                       "location": 2048, 
                       "midpoint": 50, 
@@ -3241,9 +3857,9 @@ which contains all the various layer types and attributes expressed by the JSON 
                     }, 
                     {
                       "color": {
-                        "blue": 0.004, 
-                        "green": 251.996, 
-                        "red": 255
+                        "blue": 0.003891, 
+                        "green": 251.996109, 
+                        "red": 255.0
                       }, 
                       "location": 4096, 
                       "midpoint": 50, 
@@ -3251,7 +3867,7 @@ which contains all the various layer types and attributes expressed by the JSON 
                     }
                   ], 
                   "gradientForm": "customStops", 
-                  "interfaceIconFrameDimmed": 4096, 
+                  "interfaceIconFrameDimmed": 4096.0, 
                   "name": "$$$/DefaultGradient/BlueRedYellow=Blue, Red, Yellow", 
                   "transparency": [
                     {
@@ -3277,23 +3893,26 @@ which contains all the various layer types and attributes expressed by the JSON 
               "generatorSettings": false, 
               "id": 7, 
               "index": 6, 
+              "mask": {
+                "removed": true
+              }, 
               "name": "3b. Gradient Shape", 
               "path": {
                 "bounds": {
-                  "bottom": 335, 
-                  "left": 177, 
-                  "right": 348, 
-                  "top": 164
+                  "bottom": 334.0, 
+                  "left": 178.0, 
+                  "right": 347.0, 
+                  "top": 165.0
                 }, 
                 "defaultFill": false, 
                 "pathComponents": [
                   {
                     "origin": {
                       "bounds": {
-                        "bottom": 335, 
-                        "left": 177, 
-                        "right": 348, 
-                        "top": 164
+                        "bottom": 334.0, 
+                        "left": 178.0, 
+                        "right": 347.0, 
+                        "top": 165.0
                       }, 
                       "type": "ellipse"
                     }, 
@@ -3369,11 +3988,12 @@ which contains all the various layer types and attributes expressed by the JSON 
             }, 
             {
               "bounds": {
-                "bottom": 335, 
-                "left": 44, 
-                "right": 215, 
-                "top": 164
+                "bottom": 334.0, 
+                "left": 45.0, 
+                "right": 214.0, 
+                "top": 165.0
               }, 
+              "clipped": false, 
               "fill": {
                 "class": "patternLayer", 
                 "pattern": {
@@ -3384,23 +4004,26 @@ which contains all the various layer types and attributes expressed by the JSON 
               "generatorSettings": false, 
               "id": 6, 
               "index": 5, 
+              "mask": {
+                "removed": true
+              }, 
               "name": "3a. Pattern Shape", 
               "path": {
                 "bounds": {
-                  "bottom": 335, 
-                  "left": 44, 
-                  "right": 215, 
-                  "top": 164
+                  "bottom": 334.0, 
+                  "left": 45.0, 
+                  "right": 214.0, 
+                  "top": 165.0
                 }, 
                 "defaultFill": false, 
                 "pathComponents": [
                   {
                     "origin": {
                       "bounds": {
-                        "bottom": 335, 
-                        "left": 44, 
-                        "right": 215, 
-                        "top": 164
+                        "bottom": 334.0, 
+                        "left": 45.0, 
+                        "right": 214.0, 
+                        "top": 165.0
                       }, 
                       "type": "ellipse"
                     }, 
@@ -3475,37 +4098,47 @@ which contains all the various layer types and attributes expressed by the JSON 
               "visible": true
             }
           ], 
+          "mask": {
+            "removed": true
+          }, 
           "name": "3. Group with FX", 
           "type": "layerSection", 
           "visible": true
         }
       ], 
+      "mask": {
+        "removed": true
+      }, 
       "name": "5. Group with Nested Group", 
       "type": "layerSection", 
       "visible": true
     }, 
     {
       "bounds": {
-        "bottom": 360, 
-        "left": 0, 
-        "right": 504, 
-        "top": 0
+        "bottom": 360.0, 
+        "left": 0.0, 
+        "right": 504.0, 
+        "top": 0.0
       }, 
+      "clipped": false, 
       "generatorSettings": false, 
       "id": 22, 
       "index": 2, 
+      "mask": {
+        "removed": true
+      }, 
       "name": "2. Smart Object with Filter", 
       "smartObject": {
-        "ID": "f63a4dec-1a95-1176-8600-d8d951c5d284", 
+        "ID": "579fbea8-12a4-1176-9f3e-b0cd60b727fc", 
         "antiAliasType": 16, 
         "filterFX": {
           "enabled": true, 
           "filterFXList": [
             {
               "backgroundColor": {
-                "blue": 255, 
-                "green": 255, 
-                "red": 255
+                "blue": 255.0, 
+                "green": 255.0, 
+                "red": 255.0
               }, 
               "blendOptions": {
                 "mode": "normal", 
@@ -3518,11 +4151,11 @@ which contains all the various layer types and attributes expressed by the JSON 
               "filter": {
                 "radius": 4.1
               }, 
-              "filterID": 2147483.647, 
+              "filterID": 1198747202, 
               "foregroundColor": {
-                "blue": 0, 
-                "green": 0, 
-                "red": 0
+                "blue": 0.0, 
+                "green": 0.0, 
+                "red": 0.0
               }, 
               "hasoptions": true, 
               "name": "Gaussian Blur..."
@@ -3533,16 +4166,16 @@ which contains all the various layer types and attributes expressed by the JSON 
           "filterMaskLinked": false, 
           "validAtPosition": true
         }, 
-        "placed": "f63a4deb-1a95-1176-8600-d8d951c5d284", 
+        "placed": "579fbea7-12a4-1176-9f3e-b0cd60b727fc", 
         "transform": [
-          47.281, 
-          1.926, 
-          495.093, 
-          34.561, 
-          481.719, 
-          218.074, 
-          33.907, 
-          185.439
+          47.280848, 
+          1.925534, 
+          495.093215, 
+          34.561157, 
+          481.719152, 
+          218.074466, 
+          33.906785, 
+          185.438843
         ], 
         "type": 2
       }, 
@@ -3551,14 +4184,18 @@ which contains all the various layer types and attributes expressed by the JSON 
     }, 
     {
       "bounds": {
-        "bottom": 0, 
-        "left": 0, 
-        "right": 0, 
-        "top": 0
+        "bottom": 360.0, 
+        "left": 0.0, 
+        "right": 45.0, 
+        "top": 325.0
       }, 
+      "clipped": false, 
       "generatorSettings": false, 
       "id": 27, 
       "index": 1, 
+      "mask": {
+        "removed": true
+      }, 
       "name": "1. Invisible", 
       "pixels": true, 
       "type": "layer", 
@@ -3566,14 +4203,18 @@ which contains all the various layer types and attributes expressed by the JSON 
     }, 
     {
       "bounds": {
-        "bottom": 0, 
-        "left": 0, 
-        "right": 0, 
-        "top": 0
+        "bottom": 360.0, 
+        "left": 0.0, 
+        "right": 504.0, 
+        "top": 0.0
       }, 
+      "clipped": false, 
       "generatorSettings": false, 
       "id": 1, 
       "index": 0, 
+      "mask": {
+        "removed": true
+      }, 
       "name": "Background", 
       "pixels": true, 
       "protection": {
@@ -3600,43 +4241,47 @@ which contains all the various layer types and attributes expressed by the JSON 
         "altitude": 30, 
         "angle": 120
       }, 
-      "id": 1144, 
+      "id": 47, 
       "layers": [
         {
           "bounds": {
-            "bottom": 177, 
-            "left": 137, 
-            "right": 309, 
-            "top": 4
+            "bottom": 175.0, 
+            "left": 138.0, 
+            "right": 307.0, 
+            "top": 6.0
           }, 
+          "clipped": false, 
           "fill": {
             "class": "solidColorLayer", 
             "color": {
-              "blue": 245.988, 
-              "green": 255, 
-              "red": 0.004
+              "blue": 245.988328, 
+              "green": 255.0, 
+              "red": 0.003891
             }
           }, 
           "generatorSettings": false, 
           "id": 26, 
           "index": 2, 
+          "mask": {
+            "removed": true
+          }, 
           "name": "2c. Blue Shape", 
           "path": {
             "bounds": {
-              "bottom": 176, 
-              "left": 137, 
-              "right": 308, 
-              "top": 5
+              "bottom": 175.0, 
+              "left": 138.0, 
+              "right": 307.0, 
+              "top": 6.0
             }, 
             "defaultFill": false, 
             "pathComponents": [
               {
                 "origin": {
                   "bounds": {
-                    "bottom": 176, 
-                    "left": 137, 
-                    "right": 308, 
-                    "top": 5
+                    "bottom": 175.0, 
+                    "left": 138.0, 
+                    "right": 307.0, 
+                    "top": 6.0
                   }, 
                   "type": "ellipse"
                 }, 
@@ -3712,39 +4357,43 @@ which contains all the various layer types and attributes expressed by the JSON 
         }, 
         {
           "bounds": {
-            "bottom": 177, 
-            "left": 270, 
-            "right": 442, 
-            "top": 4
+            "bottom": 175.0, 
+            "left": 271.0, 
+            "right": 440.0, 
+            "top": 6.0
           }, 
+          "clipped": false, 
           "fill": {
             "class": "solidColorLayer", 
             "color": {
-              "blue": 240.019, 
-              "green": 0.004, 
-              "red": 255
+              "blue": 240.019456, 
+              "green": 0.003891, 
+              "red": 255.0
             }
           }, 
           "generatorSettings": false, 
           "id": 27, 
           "index": 1, 
+          "mask": {
+            "removed": true
+          }, 
           "name": "2b. Magenta Shape", 
           "path": {
             "bounds": {
-              "bottom": 176, 
-              "left": 270, 
-              "right": 441, 
-              "top": 5
+              "bottom": 175.0, 
+              "left": 271.0, 
+              "right": 440.0, 
+              "top": 6.0
             }, 
             "defaultFill": false, 
             "pathComponents": [
               {
                 "origin": {
                   "bounds": {
-                    "bottom": 176, 
-                    "left": 270, 
-                    "right": 441, 
-                    "top": 5
+                    "bottom": 175.0, 
+                    "left": 271.0, 
+                    "right": 440.0, 
+                    "top": 6.0
                   }, 
                   "type": "ellipse"
                 }, 
@@ -3830,39 +4479,43 @@ which contains all the various layer types and attributes expressed by the JSON 
             }
           }, 
           "bounds": {
-            "bottom": 177, 
-            "left": 4, 
-            "right": 176, 
-            "top": 4
+            "bottom": 175.0, 
+            "left": 5.0, 
+            "right": 174.0, 
+            "top": 6.0
           }, 
+          "clipped": false, 
           "fill": {
             "class": "solidColorLayer", 
             "color": {
-              "blue": 0.004, 
-              "green": 209.996, 
-              "red": 255
+              "blue": 0.003891, 
+              "green": 209.996112, 
+              "red": 255.0
             }
           }, 
           "generatorSettings": false, 
           "id": 24, 
           "index": 0, 
+          "mask": {
+            "removed": true
+          }, 
           "name": "2a. Yellow Shape", 
           "path": {
             "bounds": {
-              "bottom": 176, 
-              "left": 4, 
-              "right": 175, 
-              "top": 5
+              "bottom": 175.0, 
+              "left": 5.0, 
+              "right": 174.0, 
+              "top": 6.0
             }, 
             "defaultFill": false, 
             "pathComponents": [
               {
                 "origin": {
                   "bounds": {
-                    "bottom": 176, 
-                    "left": 4, 
-                    "right": 175, 
-                    "top": 5
+                    "bottom": 175.0, 
+                    "left": 5.0, 
+                    "right": 174.0, 
+                    "top": 6.0
                   }, 
                   "type": "ellipse"
                 }, 
@@ -3938,12 +4591,19 @@ which contains all the various layer types and attributes expressed by the JSON 
         }
       ], 
       "name": "Group 2.psb", 
+      "placedID": "579fbea8-12a4-1176-9f3e-b0cd60b727fc", 
       "resolution": 72.0, 
+      "selection": [
+        2
+      ], 
       "size": 32396
     }
   ], 
   "resolution": 72.0, 
-  "timeStamp": 1373324703.596, 
-  "version": "0.2.0"
+  "selection": [
+    40
+  ], 
+  "timeStamp": 1384552750.104, 
+  "version": "1.1.0"
 }
 ```
