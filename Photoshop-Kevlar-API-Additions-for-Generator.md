@@ -227,6 +227,7 @@ Other events (present in the Photoshop Kevlar API since CS5.5)
 	transform1.putInteger( stringIDToTypeID( "width" ), transformScaleX ); //percent, 100.0 == 1x
 	transform1.putInteger( stringIDToTypeID( "height" ), transformScaleY );
 	transform1.putEnumerated( stringIDToTypeID( "interpolation" ), stringIDToTypeID( "interpolationType" ), stringIDToTypeID( transformInterpolation ) );
+	transform1.putBoolean( stringIDToTypeID( "forceDumbScaling" ), true ); //forces smart objects to scale like non-smart objects (round rect corners will scale), default is false
 	desc1.putObject( stringIDToTypeID( "transform" ), stringIDToTypeID( "transform" ), transform1 );
 
 
