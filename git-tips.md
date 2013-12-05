@@ -129,6 +129,23 @@ Since we all have r/w access to the main repo, we don't NEED to use forks. But, 
 
 This basically works like every other version control system. If you have a merge tool set up (google on how to do this), the merge tool will launch when you do a git merge or git rebase with a conflict. If you're a command line dood, you'll just get an error and git will put some ">>>>>>" strings in the conflicted file. Fire up an editor, fix the file(s), do a ```git add``` followed by ```git commit``` and you're all set. (With a rebase, you might have to do ```git rebase --continue```.) You can bail on a merge/rebase with ```git merge --abort``` or ```git rebase --abort```.
 
+## The ps-next branch
+
+For those that care (probably only me), here's the workflow for creating a pull request into ps-next:
+
+1. Check out the ps-next branch, and make sure you're fully in sync with the remote ps-next branch. (with something like ```git checkout ps-next; git pull origin ps-next```)
+
+2. Create a branch off of the ps-next branch (with something like ```git checkout -b my-feature-name```)
+
+3. Cherry-pick the commit(s) you want onto your new branch (with something like ```git cherry-pick [some SHA]```) *or* change the code however you want and make a new commit
+
+4. Push your feature branch to the server (with something like ```git push origin my-feature-name```)
+Go to github.com and create a pull request with "ps-next" as the base branch rather than "master" as the base branch
+
+5. Find some sucker to code review it
+
+For all other feature work, just do it like we've always been: make a feature branch, do the development, merge it into master yourself if it's simple, or get a code review to merge in to master if it's complicated.
+
 ## GUI tools
 
 Someone else will have to comment on this. Some people like "Tower" and "SourceTree" on the mac. I have no idea what people use on Windows.
