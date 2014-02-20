@@ -68,7 +68,7 @@ imageChanged only:
        //these are sent in "imageChanged" event notifications:
 	"captured" : true, //specified in change when comp is re-captured (synced w/doc state)
 	"added" : true, //comp was added
-	"removed" : true /comp was removed
+	"removed" : true //comp was removed
     }, 
 
 //a layer object:
