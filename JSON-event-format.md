@@ -147,8 +147,8 @@ imageChanged only:
 		"strokeStyleLineAlignment":  "strokeStyleAlignCenter", 
 //"strokeStyleAlignOutside"/"strokeStyleAlignInside"/"strokeStyleAlignCenter"
 		"strokeStyleMiterLimit": miterlimit,
-		"strokeStyleLineWidth: width,
-		"strokeStyleLineDashOffset: dashoffset,
+		"strokeStyleLineWidth": width,
+		"strokeStyleLineDashOffset": dashoffset,
 		"strokeStyleLineDashSet": [dash1, gap1, dash2, gap2, dashn, gapn]"
 		"strokeStyleScaleLock": true, //snap to integer coords before drawing
 		"strokeStyleStrokeAdjust": true, //snap to integer coords before drawing
