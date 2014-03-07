@@ -105,7 +105,7 @@ imageChanged only:
 	"mask" : {
 		 "bounds" : { "bottom":bottom, "left":left, "right":right , "top":top },
 		 "extendWithWhite" : true, //mask includes area outside bounds
-		 "enabled: true // new for 14.2, defaults to true
+		 "enabled": true // new for 14.2, defaults to true
 		  }
 
 	"path" :   // /pathClass descriptor
