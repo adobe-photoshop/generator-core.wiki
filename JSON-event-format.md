@@ -77,7 +77,7 @@ imageChanged only:
 	"index": 9,  //only specified when order changes in imageChanged, or sendDocumentInfoToNetworkClient
 	"bounds": { "bottom": , "left":, "right": , "top": }, 
 	"name": "Just some circles with FX to test Generator", 
-	"type": "layerSection", // "layerSection"/"layer"/"shapeLayer"/"textLayer"/"adjustmentLayer"/"smartObjectLayer"/"backgroundLayer"
+	"type": "layerGroup", // "layerGroup"/"layer"/"shapeLayer"/"textLayer"/"adjustmentLayer"/"backgroundLayer"
 	"visible": true
 	"protection": { "all": true },  //layer locking
 	"blendOptions": { "mode": "passThrough" }, //blending attributes /blendOptions descriptor. See Photoshop SDK, and sample output below for additional entries
