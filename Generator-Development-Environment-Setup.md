@@ -56,3 +56,10 @@ Next, start the NodeJS interpreter, pointing it to both the main source file for
 
 ```node app.js -f ../plugins```
 
+If Generator successfully started up, you'll see messages on your terminal that look something like this:
+
+```
+[debug:core 10:17:52.791 generator.js:1102:21] Loading plugin: generator-assets
+[debug:core 10:17:52.842 generator.js:1116:21] Plugin loaded: generator-assets
+```
+
