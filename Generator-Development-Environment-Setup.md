@@ -35,7 +35,8 @@ From your terminal or GitBash prompt, enter the following commands:
 2. `$ cd generator` -- Enter that directory.
 3. `$ git clone https://github.com/adobe-photoshop/generator-core.git` -- Download a copy of the Generator Core JavaScript sources from Github into the local `generator/generator-core` directory.
 4. `$ cd generator-core` -- Enter the `generator-core` directory.
-5. `$ npm install` -- Download and install JavaScript source dependencies into the `generator/generator-core/node_modules` directory.
+5. (OPTIONAL) `$ git checkout some_branch_name` -- Switch to a particular source branch.
+6. `$ npm install` -- Download and install JavaScript source dependencies into the `generator/generator-core/node_modules` directory.
 
 ### Install Generator Image Assets
 
@@ -44,7 +45,8 @@ From your terminal or GitBash prompt, enter the following commands:
 3. `$ cd plugins` -- Enter the plug-ins directory.
 4. `$ git clone https://github.com/adobe-photoshop/generator-core.git` -- Download a copy of the Generator Image Assets JavaSCript sources from Github into the local `generator/plugins/generator-image-assets` directory.
 5. `$ cd generator-assets` -- Enter the Image Assets directory
-6. `$ npm install` -- Download and install JavaScript source dependencies into the `generator/plugins/generator-assets/node_modules` directory.
+6. (OPTIONAL) `$ git checkout some_branch_name` -- Switch to a particular source branch.
+7. `$ npm install` -- Download and install JavaScript source dependencies into the `generator/plugins/generator-assets/node_modules` directory.
 
 ## Run Generator
 
