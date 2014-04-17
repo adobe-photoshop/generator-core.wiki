@@ -1,0 +1,58 @@
+Adobe Generator is powered by a NodeJS interpreter and scripts that are packaged with Adobe Photoshop CC. But for Generator development, it's easiest to run your own, separate NodeJS interpreter, and to point Photoshop to that instead of its built-in NodeJS interpreter. This document explains how to do that.
+
+## Prerequisites 
+
+Download and install the following packages:
+
+1. [NodeJS](http://nodejs.org/)
+2. [Git (or GitBash on Windows)](http://git-scm.com/download/)
+
+Open a terminal window on a Mac, or a GitBash prompt on Windows, and type ```node --version```, ```npm --version``` and ```git --version``` to confirm that node, the node package manager npm, and git are installed correctly.
+
+## Change Generator Settings in Photoshop
+
+Open the Photoshop preferences dialog, and go to the Plug-Ins panel. We need to disable the built-in Generator instance and allow our own NodeJS interpreter to connect to Photoshop.
+
+1. Disable the "Enable Generator" checkbox
+2. Enable the "Enable Remote Connections" checkbox
+3. Change the password to "password" without the quotes.
+4. Restart Photoshop
+
+## Install Generator Sources
+
+Adobe Generator, as is shipped with Adobe Photoshop CC, consists of two packages:
+
+1. Generator Core, which provides basic functionality for NodeJS scripts to interact with Photoshop, and to run and manage Generator plug-ins; and
+2. Generator Image Assets, which is a Generator plug-in that writes images assets to disk for appropriately annotated layers.
+
+Instructions for installing both of these components are below. If you're developing your own Generator plug-in, it isn't strictly necessary to install the Image Assets plug-in, although understanding how that plug-in works might be useful!
+
+### Install Generator Core
+
+From your terminal or GitBash prompt, enter the following commands:
+
+1. `$ mkdir generator` -- Make a new directory for all the Generator sources.
+2. `$ cd generator` -- Enter that directory.
+3. `$ git clone https://github.com/adobe-photoshop/generator-core.git` -- Download a copy of the Generator Core JavaScript sources from Github into the local `generator/generator-core` directory.
+4. `$ cd generator-core` -- Enter the `generator-core` directory.
+5. `$ npm install` -- Download and install JavaScript source dependencies into the `generator/generator-core/node_modules` directory.
+
+### Install Generator Image Assets
+
+1. `$ cd ..` -- Enter the top-level `generator` directory.
+2. `$ mkdir plugins` -- Make a subdirectory into which plug-ins will be installed.
+3. `$ cd plugins` -- Enter the plug-ins directory.
+4. `$ git clone https://github.com/adobe-photoshop/generator-core.git` -- Download a copy of the Generator Image Assets JavaSCript sources from Github into the local `generator/plugins/generator-image-assets` directory.
+5. `$ cd generator-assets` -- Enter the Image Assets directory
+6. `$ npm install` -- Download and install JavaScript source dependencies into the `generator/plugins/generator-assets/node_modules` directory.
+
+## Run Generator
+
+From your terminal or GitBash prompt, enter the Generator Core directory. If you're following the instructions above, you can do that with:
+
+```cd ../../generator-core```
+
+Next, start the NodeJS interpreter, pointing it to both the main source file for Generator Core (`app.js`) and the folder that contains Generator plug-ins to be loaded (`../plugins`)
+
+```node app.js -f ../plugins```
+
