@@ -65,3 +65,31 @@ If Generator successfully started up, you'll see messages on your terminal that 
 [debug:core 10:17:52.842 generator.js:1116:21] Plugin loaded: generator-assets
 ```
 
+## Debug Generator
+
+You can use the [node-inspector](https://github.com/node-inspector/node-inspector) program to debug the Generator core or its plugins. The node-inspector program runs in the background and is accessed via a web browser. Install it system-wide with the npm command:
+
+```$ sudo npm install -g node-inspector```
+
+To use the debugger, first open a *new* terminal and launch node-inspector:
+
+```$ node-inspector```
+
+You'll see output that looks like this:
+
+```
+Node Inspector v0.7.3
+Visit [http://127.0.0.1:8080/debug?port=5858](http://127.0.0.1:8080/debug?port=5858) to start debugging.
+```
+Note that node-inspector will continue to run while we debug Generator.
+
+Next, back in the other terminal, re-launch Generator with debugging enabled:
+
+```node --debug app.js -f ../plugins```
+
+Note the additional `--debug` flag. 
+
+Finally, launch a web browser and navigate to the node-inspector URL above. You should see an interface that looks very similar to [Chrome Developer Tools](https://developers.google.com/chrome-developer-tools/):
+![node-inspector](http://f.cl.ly/items/2i0H2u342G3w0f2C1Z02/Screen%20Shot%202014-04-24%20at%2011.47.59%20AM.png "node-inspector") 
+
+You can use the node-inspector interface to set breakpoints and inspect memory and the call stack as Generator executes. For more information on debugging, visit the [Chrome Developer Tools](https://developers.google.com/chrome-developer-tools/) and [node-inspector](https://github.com/node-inspector/node-inspector) sites.
