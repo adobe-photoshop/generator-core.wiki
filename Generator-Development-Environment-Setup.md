@@ -67,7 +67,7 @@ If Generator successfully started up, you'll see messages on your terminal that 
 
 ## Debug Generator
 
-You can use the [node-inspector](https://github.com/node-inspector/node-inspector) program to debug the Generator core or its plugins. The node-inspector program runs in the background and is accessed via a web browser. Install it system-wide with the npm command:
+You can use the [node-inspector](https://github.com/node-inspector/node-inspector) program to debug the Generator core or its plugins. The node-inspector program runs as a persistent background process and is accessed via a web browser. Install it system-wide with the npm command:
 
 ```$ sudo npm install -g node-inspector```
 
