@@ -209,6 +209,11 @@ Other events (present in the Photoshop Kevlar API since CS5.5)
 	desc1.putInteger( stringIDToTypeID( "height" ), maxThumbHeight );
 	desc1.putInteger( stringIDToTypeID( "format" ), 2 ); //only 2 == pixmap is supported for now
 
+	//Note: "interpolation", "transform", "bounds", "boundsOnly", and "thread"	
+	//are supported in background-only (layer-less) documents 	
+	//but only in version 15.0 and later.  "layerID" should be 0 in that case.	
+	//The other layer-related settings are ignored as there are no layers.
+
 	//Optional: "interpolation" 
 	//interpolation method to use for any downscaling necessary to fit into requested "width"/"height"
 	//supported interpolation types (from image size dialog/action):
