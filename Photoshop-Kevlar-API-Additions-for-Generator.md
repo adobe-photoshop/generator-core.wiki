@@ -293,6 +293,12 @@ Other events (present in the Photoshop Kevlar API since CS5.5)
 	//includeClipBase: clip base if layer is clipped.  The clip base is a layer that a clipped layer is clipped to, default is includeAll
 	//includeClipped: clipped layers if layer is clip base, default is includeVisible
 
+	//Notes:
+	//for includeAncestors:
+	//     includeVisible and includeAll incorporate any blending parameters/masks of the ancestor groups
+	//     includeVisible returns an empty thumbnail for any layer inside an invisible group
+	//     includeNone substitutes  default groups for any groups around the layer
+
 	desc1.putEnumerated( stringIDToTypeID( "includeAdjustors" ), stringIDToTypeID( "includeLayers" ), includeAdjustors );
 	desc1.putEnumerated( stringIDToTypeID( "includeAncestors" ), stringIDToTypeID( "includeLayers" ), includeAncestors );
 	desc1.putEnumerated( stringIDToTypeID( "includeChildren" ), stringIDToTypeID( "includeLayers" ), includeChildren );
