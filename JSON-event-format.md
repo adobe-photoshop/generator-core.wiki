@@ -11,7 +11,7 @@ You can request a specific JSON version for those APIs by specifying "version" =
 
 ## What's new in 14.2
 
-JSON format changes from 1.0.0 (Photoshop 14.1) to 1.1.0 (Photshop 14.2)
+JSON format changes from 1.0.0 (Photoshop 14.1) to 1.1.0 (Photshop 14.2 and later)
 
 sendDocumentInfoToNetworkClient and imageChanged:
 
@@ -26,6 +26,10 @@ imageChanged only:
 * added "layersAdjusted" to layer object
 * added "clipGroup" to layer object
 
+## What's new in 15.0
+
+* imageChanged reports empty layer selections as {selection":[]}
+
 
 ## The Generator JSON format
 
@@ -33,7 +37,7 @@ imageChanged only:
 {
   "timeStamp": 1370051898.075,  //time since last edit or save, seconds since 1970
   "count": 999,  //number of changes since document was last opened, new for 14.2
-  "version": "1.1.0",  //sem ver (http://semver.org)  1.0.0 in Photoshop 14.1, 1.1.0 in Photoshop 14.2
+  "version": "1.1.0",  //sem ver (http://semver.org)  1.0.0 in Photoshop 14.1, 1.1.0 in Photoshop 14.2 and later
   "id": 1123, //document id
   "file": "Shapes.psd",  //full path of the saved file for the doc, or the document title if unsaved.
   "globalLight": { "altitude": 30, "angle": 120  }, //fx lighting angles
