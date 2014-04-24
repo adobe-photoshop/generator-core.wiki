@@ -78,14 +78,14 @@ To use the debugger, first open a *new* terminal and launch node-inspector:
 You'll see output that looks like this:
 
 ```
-Node Inspector v0.7.3
-Visit [http://127.0.0.1:8080/debug?port=5858](http://127.0.0.1:8080/debug?port=5858) to start debugging.
+> Node Inspector v0.7.3
+> Visit [http://127.0.0.1:8080/debug?port=5858](http://127.0.0.1:8080/debug?port=5858) to start debugging.
 ```
 Note that node-inspector will continue to run while we debug Generator.
 
 Next, back in the other terminal, re-launch Generator with debugging enabled:
 
-```node --debug app.js -f ../plugins```
+```$ node --debug app.js -f ../plugins```
 
 Note the additional `--debug` flag. 
 
