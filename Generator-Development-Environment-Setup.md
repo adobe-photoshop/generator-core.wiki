@@ -65,6 +65,8 @@ If Generator successfully started up, you'll see messages on your terminal that 
 [debug:core 10:17:52.842 generator.js:1116:21] Plugin loaded: generator-assets
 ```
 
+You can stop Generator by ending the node process, e.g., by typing control-C in the terminal. Generator will also exit whenever the Photoshop application exits. If you restart Photoshop, you'll also have to restart Generator using the node command above.
+ 
 ## Debug Generator
 
 You can use the [node-inspector](https://github.com/node-inspector/node-inspector) program to debug the Generator core or its plugins. The node-inspector program runs as a persistent background process and is accessed via a web browser. Install it system-wide with the npm command:
