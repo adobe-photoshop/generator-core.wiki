@@ -341,6 +341,9 @@ Other events (present in the Photoshop Kevlar API since CS5.5)
 	//
 	//then dithering will occur, otherwise there will be no dithering.
 
+	//e.g. force dither off.
+	desc1.putBoolean( stringIDToTypeID( "allowDither" ), false ); 
+	desc1.putBoolean( stringIDToTypeID( "useColorSettingsDither" ), false );
 
 	executeAction( idNS, desc1, DialogModes.NO );
 
