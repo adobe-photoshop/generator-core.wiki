@@ -331,6 +331,17 @@ Other events (present in the Photoshop Kevlar API since CS5.5)
 	//or
 	desc1.putInteger( stringIDToTypeID( "compIndex" ), compIndex );
 
+	//15.0 and later:
+	//optional “allowDither” and “useColorSettingsDither”. Both default to true.
+	//If 
+	//1) “allowDither” is true
+	//2) and either “useColorSettingsDither” is false,
+	//       or dither is checked in the global color settings (Color Settings… in Photoshop)
+	//3) and any color/depth conversion would be “lossy” (16 to 8 bit, CMYK to RGB, etc)
+	//
+	//then dithering will occur, otherwise there will be no dithering.
+
+
 	executeAction( idNS, desc1, DialogModes.NO );
 
 
