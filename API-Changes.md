@@ -1,5 +1,10 @@
 ## v2.x to v3.x
 
+### 3.1.x
+
+* **Addition** `Generator.prototype.getGuides` was added. Given a document ID, it returns a promise that resolves with sets of horizontal and vertical guide positions for that document. See the JSDoc [here](https://github.com/adobe-photoshop/generator-core/blob/5e7919f048834c587d5208881c16e819b3c773d0/lib/generator.js#L1034) for details. Contributed by [@marekhrabe](https://github.com/marekhrabe/).
+
+### 3.0.x
 * **Change** - The parameter list for `Generator.prototype.getSVG` changed. The signature is now `documentId, layerId, settings`, and `settings` is an object that takes optional parameters. At this time, the only optional parameter is a single float: `scale`, which specifies a factor by which to scale the SVG relatively (1.0 for 100%). The old signature was `layerId, scale`, where `scale` was an optional float (equivalent in functionality to `settings.scale`).
 
 * **Addition** - A `version` property was added to `Generator.prototype`, which can be used to retrieve the version of generator-core (as a semver string).
