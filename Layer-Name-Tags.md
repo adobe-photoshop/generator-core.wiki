@@ -1,5 +1,7 @@
 ## Generator
 
+**Note: This page is out of date.**  The [updated spec](https://github.com/adobe-photoshop/generator-assets/wiki/Generate-Web-Assets-Functional-Spec) is in the [generator-assets](https://github.com/adobe-photoshop/generator-assets) wiki.
+
 Generator is a JavaScript plugin that allows users to save layers, layer 
 groups and smart objects as individual GIF, PNG, JPG or SVG. To turn on 
 Generator, go to Prefs/Plugins and check the Generator setting, this 
