@@ -215,8 +215,10 @@ Other events (present in the Photoshop Kevlar API since CS5.5)
 	//The other layer-related settings are ignored as there are no layers.
 
 	//Optional: "interpolation" 
-	//interpolation method to use for any downscaling necessary to fit into requested "width"/"height"
-	//supported interpolation types (from image size dialog/action), default is "bicubicSharper":
+	//interpolation method to use for any downscaling necessary
+	//to fit into requested "width"/"height"
+	//supported interpolation types (from image size dialog/action)
+	// default is "bicubicSharper":
 	//	"nearestNeighbor", "bilinear", "bicubic",
 	//	"bicubicSmoother", "bicubicSharper", "bicubicAutomatic", 
 	//	"preserveDetailsUpscale", "automaticInterpolation"
@@ -224,9 +226,12 @@ Other events (present in the Photoshop Kevlar API since CS5.5)
 	desc1.putEnumerated( stringIDToTypeID( "interpolation" ), stringIDToTypeID( "interpolationType" ), stringIDToTypeID( thumbnailInterpolation ) );
 
 	//Optional: "transform" 
-	//scale/transform layers by this before building thumbnails (scales original source data, such as smart obj/vectors)
+	//scale/transform layers by this before building thumbnails 
+	//(scales original source data, such as smart obj/vectors)
 	//if this is specified, the thumbnail is built on a worker thread in Photoshop
-	//Optional: "interpolation", similar to interpolation above, but this is just used for the transform step (not the thumbnail), it defaults to Photoshop's "Image Interpolation" preference.
+	//Optional: "interpolation", similar to interpolation above,
+	//but this is just used for the transform step (not the thumbnail),
+	//it defaults to Photoshop's "Image Interpolation" preference.
 
 	var transform1 = new ActionDescriptor();"
 	transform1.putInteger( stringIDToTypeID( "width" ), transformScaleX ); //percent, 100.0 == 1x
