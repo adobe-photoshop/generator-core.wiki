@@ -1,4 +1,4 @@
-Generator is capable of reading configuration files, and passing configuration options on to the plugins it loads. Configuration files can be either JSON files or JS files that export a single JavaScript object (by doing ```module.exports = { /* config data */ }```.
+Generator is capable of reading configuration files, and passing configuration options on to the plugins it loads. Configuration files can be either JSON files or JS files that export a single JavaScript object (by doing ```module.exports = { /* config data */ }```. The former must use a ".json" file extension and the latter must use a ".js" file extension.
 
 ## Configuration object format
 
