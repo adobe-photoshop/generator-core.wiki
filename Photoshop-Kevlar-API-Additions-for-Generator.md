@@ -216,7 +216,7 @@ Other events (present in the Photoshop Kevlar API since CS5.5)
 
 	//Optional: "interpolation" 
 	//interpolation method to use for any downscaling necessary to fit into requested "width"/"height"
-	//supported interpolation types (from image size dialog/action):
+	//supported interpolation types (from image size dialog/action), default is "bicubicSharper":
 	//	"nearestNeighbor", "bilinear", "bicubic",
 	//	"bicubicSmoother", "bicubicSharper", "bicubicAutomatic", 
 	//	"preserveDetailsUpscale", "automaticInterpolation"
@@ -226,7 +226,7 @@ Other events (present in the Photoshop Kevlar API since CS5.5)
 	//Optional: "transform" 
 	//scale/transform layers by this before building thumbnails (scales original source data, such as smart obj/vectors)
 	//if this is specified, the thumbnail is built on a worker thread in Photoshop
-	//Optional: "interpolation", similar to interpolation above, but this is just used for the transform step (not the thumbnail)
+	//Optional: "interpolation", similar to interpolation above, but this is just used for the transform step (not the thumbnail), it defaults to Photoshop's "Image Interpolation" preference.
 
 	var transform1 = new ActionDescriptor();"
 	transform1.putInteger( stringIDToTypeID( "width" ), transformScaleX ); //percent, 100.0 == 1x
