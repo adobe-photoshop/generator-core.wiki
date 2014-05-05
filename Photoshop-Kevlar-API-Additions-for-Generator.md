@@ -86,7 +86,7 @@ Other events (present in the Photoshop Kevlar API since CS5.5)
 
  * "backgroundColorChanged"
 
-   Notify when the app foreground color changes
+   Notify when the app background color changes
 
 		var idNS = stringIDToTypeID( "networkEventSubscribe" );
 		var desc1 = new ActionDescriptor();
@@ -99,7 +99,7 @@ Other events (present in the Photoshop Kevlar API since CS5.5)
 		backgroundColorChanged
 		[color as 6 character hex value] 
 
-* "currentDocumentChanged"  
+ * "currentDocumentChanged"  
 
    Notify when a different document becomes active
 
