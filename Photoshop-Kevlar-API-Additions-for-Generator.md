@@ -112,7 +112,67 @@ Other events (present in the Photoshop Kevlar API since CS5.5)
     Notifications sent:
 
 		currentDocumentChanged
-		[document id] 
+		[document id, if active document] 
+
+ * "activeViewChanged"  
+
+   Notify when a different view becomes active
+
+		var idNS = stringIDToTypeID( "networkEventSubscribe" );
+		var desc1 = new ActionDescriptor();
+		desc1.putClass( stringIDToTypeID( "eventIDAttr" ), 
+                               stringIDToTypeID( "activeViewChanged" ) );
+		executeAction( idNS, desc1, DialogModes.NO );
+
+    Notifications sent:
+
+		activeViewChanged
+		[document id, if active document] 
+
+ * "newDocumentViewCreated"  
+
+   Notify when a new view is created
+
+		var idNS = stringIDToTypeID( "networkEventSubscribe" );
+		var desc1 = new ActionDescriptor();
+		desc1.putClass( stringIDToTypeID( "eventIDAttr" ), 
+                               stringIDToTypeID( "newDocumentViewCreated" ) );
+		executeAction( idNS, desc1, DialogModes.NO );
+
+    Notifications sent:
+
+		newDocumentViewCreated
+		[document id, if active document] 
+
+ * "closedDocument"  
+
+   Notify when document is closed
+
+		var idNS = stringIDToTypeID( "networkEventSubscribe" );
+		var desc1 = new ActionDescriptor();
+		desc1.putClass( stringIDToTypeID( "eventIDAttr" ), 
+                               stringIDToTypeID( "closedDocument" ) );
+		executeAction( idNS, desc1, DialogModes.NO );
+
+    Notifications sent:
+
+		closedDocument
+		[document id, if active document] 
+
+ * "documentChanged"  
+
+   Notify when document becomes dirty
+
+		var idNS = stringIDToTypeID( "networkEventSubscribe" );
+		var desc1 = new ActionDescriptor();
+		desc1.putClass( stringIDToTypeID( "eventIDAttr" ), 
+                               stringIDToTypeID( "documentChanged" ) );
+		executeAction( idNS, desc1, DialogModes.NO );
+
+    Notifications sent:
+
+		documentChanged
+		[document id, if active document] 
 
  * "colorSettingsChanged" (no additional data returned)
 
