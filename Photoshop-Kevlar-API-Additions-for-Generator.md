@@ -69,6 +69,51 @@ When the change/event occurs, the event name followed by optional additional jso
 
 Other events (present in the Photoshop Kevlar API since CS5.5)
 
+ * "foregroundColorChanged"
+
+   Notify when the app foreground color changes
+
+		var idNS = stringIDToTypeID( "networkEventSubscribe" );
+		var desc1 = new ActionDescriptor();
+		desc1.putClass( stringIDToTypeID( "eventIDAttr" ),
+                     stringIDToTypeID( "foregroundColorChanged" ) );
+		executeAction( idNS, desc1, DialogModes.NO );
+
+    Notifications sent:
+
+		foregroundColorChanged
+		[color as 6 character hex value] 
+
+ * "backgroundColorChanged"
+
+   Notify when the app foreground color changes
+
+		var idNS = stringIDToTypeID( "networkEventSubscribe" );
+		var desc1 = new ActionDescriptor();
+		desc1.putClass( stringIDToTypeID( "eventIDAttr" ),
+                     stringIDToTypeID( "backgroundColorChanged" ) );
+		executeAction( idNS, desc1, DialogModes.NO );
+
+    Notifications sent:
+
+		backgroundColorChanged
+		[color as 6 character hex value] 
+
+* "currentDocumentChanged"  
+
+   Notify when a different document becomes active
+
+		var idNS = stringIDToTypeID( "networkEventSubscribe" );
+		var desc1 = new ActionDescriptor();
+		desc1.putClass( stringIDToTypeID( "eventIDAttr" ), 
+                               stringIDToTypeID( "currentDocumentChanged" ) );
+		executeAction( idNS, desc1, DialogModes.NO );
+
+    Notifications sent:
+
+		currentDocumentChanged
+		[document id] 
+
  * "colorSettingsChanged" (no additional data returned)
 
    Notify when the color management preferences change
@@ -77,7 +122,6 @@ Other events (present in the Photoshop Kevlar API since CS5.5)
 		var desc1 = new ActionDescriptor();
 		desc1.putClass( stringIDToTypeID( "eventIDAttr" ), stringIDToTypeID( "colorSettingsChanged" ) );
 		executeAction( idNS, desc1, DialogModes.NO );
-
 
  * "keyboardShortcutsChanged" (no additional data returned)
 
