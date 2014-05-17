@@ -65,7 +65,15 @@ If Generator successfully started up, you'll see messages on your terminal that 
 [debug:core 10:17:52.842 generator.js:1116:21] Plugin loaded: generator-assets
 ```
 
-You can stop Generator by ending the node process, e.g., by typing control-C in the terminal. Generator will also exit whenever the Photoshop application exits. If you restart Photoshop, you'll also have to restart Generator using the node command above.
+And, if you have a document open in Photoshop, you'll see a new "Image Assets" menu item in the "Generate" menu. It should look like this:
+
+![Generate menu with development assets plugin loaded](http://f.cl.ly/items/0k420D0e0v1Z421e2X0l/Screen%20Shot%202014-05-17%20at%203.45.25%20PM.png)
+
+The first disabled "Image Assets" menu is from the disabled built-in Generator. The second enabled "Image Assets" menu is from the node process you just launched.
+
+You can stop Generator by ending the node process, e.g., by typing control-C in the terminal. If you exit the node process, the menu item(s) for that process will go away. If you skip the step of disabling the built-in Generator process (mentioned in "Change Generator Settings in Photoshop" above), things will get really confusing, because both processes will try to act on your image. Doing this is certainly not supported, so please don't file a bug about it.
+
+Generator will also exit whenever the Photoshop application exits. If you restart Photoshop, you'll also have to restart Generator using the node command above.
  
 ## Debug Generator
 
