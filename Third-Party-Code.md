@@ -1,64 +1,7 @@
 [Auto-generated](https://github.com/iwehrman/third-party-code-list) list of third-party code:
- * [abbrev](https://github.com/isaacs/abbrev-js) - [MIT](https://github.com/isaacs/abbrev-js/raw/master/LICENSE)
- * [argparse](https://github.com/nodeca/argparse) - [MIT](https://github.com/nodeca/argparse/blob/master/LICENSE)
- * [async](https://github.com/caolan/async) - Unknown
- * [buffer-equal](https://github.com/substack/node-buffer-equal) - MIT
- * [bunker](https://github.com/substack/node-bunker) - MIT/X11
- * [burrito](https://github.com/substack/node-burrito) - BSD
- * [charm](https://github.com/substack/node-charm) - MIT/X11
- * [cli](http://github.com/chriso/cli) - Unknown
- * [coffee-script](http://coffeescript.org) - Unknown
- * [colors](https://github.com/Marak/colors.js) - Unknown
- * [console-browserify](https://github.com/Raynos/console-browserify) - Unknown
- * [core-util-is](https://github.com/isaacs/core-util-is) - MIT
- * [dateformat](https://github.com/felixge/node-dateformat) - Unknown
- * [deep-equal](https://github.com/substack/node-deep-equal) - MIT/X11
- * [deep-is](https://github.com/thlorenz/deep-is) - MIT
- * [difflet](https://github.com/substack/difflet) - MIT
- * [domelementtype](https://github.com/FB55/domelementtype) - Unknown
- * [domhandler](https://github.com/fb55/domhandler) - Unknown
- * [domutils](https://github.com/FB55/domutils) - Unknown
- * [esprima](http://esprima.org) - Unknown
- * [eventemitter2](https://github.com/hij1nx/EventEmitter2) - MIT
- * [exit](https://github.com/cowboy/node-exit) - Unknown
- * [findup-sync](https://github.com/cowboy/node-findup-sync) - Unknown
  * [generator-core](https://github.com/adobe-photoshop/generator-core) - MIT
- * [getobject](https://github.com/cowboy/node-getobject) - Unknown
- * [glob](https://github.com/isaacs/node-glob) - BSD
- * [graceful-fs](https://github.com/isaacs/node-graceful-fs) - BSD
- * [grunt](http://gruntjs.com/) - Unknown
- * [grunt-contrib-jshint](https://github.com/gruntjs/grunt-contrib-jshint) - Unknown
- * [grunt-contrib-nodeunit](https://github.com/gruntjs/grunt-contrib-nodeunit) - Unknown
- * [grunt-legacy-util](http://gruntjs.com/) - Unknown
- * [hooker](http://github.com/cowboy/javascript-hooker) - Unknown
- * [htmlparser2](https://github.com/fb55/htmlparser2) - Unknown
- * [iconv-lite](https://github.com/ashtuchkin/iconv-lite) - MIT
- * [inherits](https://github.com/isaacs/inherits) - ISC
- * [isarray](https://github.com/juliangruber/isarray) - MIT
- * [js-yaml](https://github.com/nodeca/js-yaml) - [MIT](https://github.com/nodeca/js-yaml/blob/master/LICENSE)
- * [jshint](http://jshint.com/) - Unknown
- * [lodash](http://lodash.com) - MIT
- * [lru-cache](https://github.com/isaacs/node-lru-cache) - [MIT](http://github.com/isaacs/node-lru-cache/raw/master/LICENSE)
- * [minimatch](https://github.com/isaacs/minimatch) - [MIT](http://github.com/isaacs/minimatch/raw/master/LICENSE)
  * [minimist](https://github.com/substack/minimist) - MIT
- * [mkdirp](https://github.com/substack/node-mkdirp) - MIT
- * [nodeunit](https://github.com/caolan/nodeunit) - Unknown
- * [nopt](https://github.com/isaacs/nopt) - [MIT](https://github.com/isaacs/nopt/raw/master/LICENSE)
  * [optimist](https://github.com/substack/node-optimist) - MIT/X11
  * [q](https://github.com/kriskowal/q) - [MIT](http://github.com/kriskowal/q/raw/master/LICENSE)
- * [readable-stream](https://github.com/isaacs/readable-stream) - MIT
- * [rimraf](https://github.com/isaacs/rimraf) - [MIT](https://github.com/isaacs/rimraf/raw/master/LICENSE)
- * [runforcover](https://github.com/chrisdickinson/node-runforcover) - new BSD
  * [semver](https://github.com/isaacs/node-semver) - BSD
- * [shelljs](http://github.com/arturadib/shelljs) - Unknown
- * [sigmund](https://github.com/isaacs/sigmund) - BSD
- * [slide](https://github.com/isaacs/slide-flow-control) - ISC
- * [string_decoder](https://github.com/rvagg/string_decoder) - MIT
- * [tap](https://github.com/isaacs/node-tap) - [MIT](https://github.com/isaacs/node-tap/raw/master/LICENSE)
- * [traverse](https://github.com/substack/js-traverse) - MIT
- * [uglify-js](https://github.com/mishoo/UglifyJS) - Unknown
- * [underscore](http://underscorejs.org) - Unknown
- * [underscore.string](http://epeli.github.com/underscore.string/) - Unknown
- * [which](https://github.com/isaacs/node-which) - Unknown
  * [wordwrap](https://github.com/substack/node-wordwrap) - MIT/X11
- * [yamlish](https://github.com/isaacs/yamlish) - [MIT](http://github.com/isaacs/yamlish/raw/master/LICENSE)
