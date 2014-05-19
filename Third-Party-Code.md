@@ -1,3 +1,4 @@
+[Auto-generated](https://github.com/iwehrman/third-party-code-list) list of third-party code:
  * [abbrev](https://github.com/isaacs/abbrev-js) - [MIT](https://github.com/isaacs/abbrev-js/raw/master/LICENSE)
  * [argparse](https://github.com/nodeca/argparse) - [MIT](https://github.com/nodeca/argparse/blob/master/LICENSE)
  * [async](https://github.com/caolan/async) - Unknown
