@@ -43,7 +43,7 @@ From your terminal or GitBash prompt, enter the following commands:
 1. `$ cd ..` -- Enter the top-level `generator` directory.
 2. `$ mkdir plugins` -- Make a subdirectory into which plug-ins will be installed.
 3. `$ cd plugins` -- Enter the plug-ins directory.
-4. `$ git clone https://github.com/adobe-photoshop/generator-core.git` -- Download a copy of the Generator Image Assets JavaSCript sources from Github into the local `generator/plugins/generator-image-assets` directory.
+4. `$ git clone https://github.com/adobe-photoshop/generator-assets.git` -- Download a copy of the Generator Image Assets JavaScript sources from Github into the local `generator/plugins/generator-assets` directory.
 5. `$ cd generator-assets` -- Enter the Image Assets directory
 6. (OPTIONAL) `$ git checkout some_branch_name` -- Switch to a particular source branch.
 7. `$ npm install` -- Download and install JavaScript source dependencies into the `generator/plugins/generator-assets/node_modules` directory.
