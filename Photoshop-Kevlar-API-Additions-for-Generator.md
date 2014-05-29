@@ -348,10 +348,10 @@ Other events (present in the Photoshop Kevlar API since CS5.5)
 	//which layers (use one of the following forms)
 	desc1.putBoolean( stringIDToTypeID( "selectedLayers" ), true );
 	//or 
-	desc1.putBoolean( stringIDToTypeID( "layerID" ), layerID );
+	desc1.putInteger( stringIDToTypeID( "layerID" ), layerID );
 	//or
-	desc1.putBoolean( stringIDToTypeID( "firstLayer" ), firsLayerIndex );
-	desc1.putBoolean( stringIDToTypeID( "lastLayer" ), lastLayerIndex );
+	desc1.putInteger( stringIDToTypeID( "firstLayer" ), firsLayerIndex );
+	desc1.putInteger( stringIDToTypeID( "lastLayer" ), lastLayerIndex );
 	
 	//firstLayer, lastLayer is a range of layers to include in the thumbnail.  If the range includes a group top layer,
 	//it needs to include all the group members, including one layer index below the lowest indexed group member (a hidden group bound layer)
