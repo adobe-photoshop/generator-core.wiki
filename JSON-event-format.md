@@ -17,7 +17,7 @@ sendDocumentInfoToNetworkClient and imageChanged:
 
 * "version" changed from "1.0.0" to "1.1.0"
 * added "count" to top level document object
-* added "selection" to top level document object (array of selected layer ids)
+* added "selection" to top level document object (array of selected layer indices)
 * added "enabled" to "mask" : {} in layer object (defaults to true)
 * added "placedID" entry in "placed":[] array items
 
@@ -54,7 +54,7 @@ imageChanged only:
 	"active" : true //image became active
 
   "generatorSettings": {...}  //generator meta data, saved with document
-  "selection": [ … ], //an array of any selected layer ids, new for 14.2
+  "selection": [ … ], //an array of any selected layer indices, new for 14.2
 
 }
 
