@@ -2,4 +2,5 @@ __Note__: This is not a complete list of Generator plug-ins. If you've built a G
 
 * [Image Asset Generation](https://github.com/adobe-photoshop/generator-assets) by [Adobe](http://www.adobe.com)
 * [Stand In](http://standin.io) by Stand In
+* [InVision](http://invisionapp.com) by InVision
 * [render.ly](http://render.ly/) by [Airnauts](http://airnauts.com/)
