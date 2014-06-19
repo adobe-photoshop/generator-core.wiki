@@ -1,0 +1,4 @@
+* Plug-ins should have an ID, like "com.adobe.web-assets", and a version following the [semver](http://semver.org/) format.
+* If there are multiple plug-ins with the same ID, then the plug-in with the highest version number is loaded. If there are multiple plug-ins with the same ID AND the same version number, the first one Generator encounters will be loaded (which, since file system access is asynchronous, will not be deterministic). In other words, don't do this.
+* The plug-in ID is independent of the menu name. A plug-in may have as many menu items as it wants. It is a good idea to use a unique prefix for the Menu ID (e.g. the plug-id) to avoid conflicts.
+* Meta data for plug-ins should be stored using their respective IDs
