@@ -6,6 +6,8 @@
 
 * **Addition** - `Generator.prototype.getPixmap` now allows the user to specify a range of layers to composite together. The old `layerId` parameter is renamed to `layerSpec`. If it is passed a single number (as before) it works exactly as before (i.e. it is treated as a layer ID). Alternatively, the caller can specify an object of the format `{firstLayerIndex: number, lastLayerIndex: number, =hidden: Array.<number>}`. The first two properties specify the starting and ending indices (inclusive) to composite. The optional `hidden` parameter specifies an array of layer indices to hide in the composite. To read more about layer IDs and layer indices, see [[Understanding Layer IDs and Layer Indices]]
 
+* **Addition** - In PS <= 15.0, PSD smart objects were always scaled in pixel space, which led to fuzzy vectors. In PS >= 15.1, PSD smart objects will now be scaled in a vector-preserving way. `Generator.prototype.getPixmap` now supports an optional parameter `settings.forceSmartPSDPixelScaling` that, when set to `true`, will force the old behavior. This parameter defaults to `false`.
+
 ### 3.0.x
 * **Change** - The parameter list for `Generator.prototype.getSVG` changed. The signature is now `documentId, layerId, settings`, and `settings` is an object that takes optional parameters. At this time, the only optional parameter is a single float: `scale`, which specifies a factor by which to scale the SVG relatively (1.0 for 100%). The old signature was `layerId, scale`, where `scale` was an optional float (equivalent in functionality to `settings.scale`).
 
