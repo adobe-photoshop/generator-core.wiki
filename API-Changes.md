@@ -1,5 +1,9 @@
 ## v2.x to v3.x
 
+### 3.2.x
+
+* **Addition** - `Generator.prototype.getLayerSettingsByPlugin` and `Generator.prototype.setLayerSettingsByPlugin` were added to read and write layer-level metadata. To read, a document ID must be specified. Writing is only possible on the current active document.
+
 ### 3.1.x
 
 * **Addition** - `Generator.prototype.getGuides` was added. Given a document ID, it returns a promise that resolves with sets of horizontal and vertical guide positions for that document. See the JSDoc [here](https://github.com/adobe-photoshop/generator-core/blob/5e7919f048834c587d5208881c16e819b3c773d0/lib/generator.js#L1034) for details. Contributed by [@marekhrabe](https://github.com/marekhrabe/).
