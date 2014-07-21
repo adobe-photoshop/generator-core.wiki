@@ -2,6 +2,8 @@
 
 ### 3.2.x
 
+* **Addition** - The settings parameter on `Generator.prototype.getPixmap` now respects two new optional settings, `settings.compId` and `settings.compIndex`, either of which can be used to indicate which of the document's layer comps' settings should be used for pixmap generation.
+
 * **Addition** - Starting with of Photoshop 15.2, `Generator.prototype.savePixmap` respects a new optional setting, `settings.usePngquant`, which causes 8-bit PNGs to be processed with [pngquant](http://pngquant.org/) instead of ImageMagick. Contributed by [@pornel](https://github.com/pornel).
 
 * **Addition** - `Generator.prototype.getLayerSettingsByPlugin` and `Generator.prototype.setLayerSettingsByPlugin` were added to read and write layer-level metadata. To read, a document ID must be specified. Writing is only possible on the current active document.
