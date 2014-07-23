@@ -8,6 +8,10 @@
 
 * **Addition** - `Generator.prototype.getLayerSettingsByPlugin` and `Generator.prototype.setLayerSettingsByPlugin` were added to read and write layer-level metadata. To read, a document ID must be specified. Writing is only possible on the current active document.
 
+* **Addition** - `Generator.prototype.get/setCustomOptions` and `Generator.prototype.update/deleteCustomOption` - Asynchronously reads/stores a dictionary per-plugin, or updates/deletes a key in that dictionary in the Photoshop memory space. Accessible via ExtendScript and CEP panels.
+
+* **Addition** - `Generator.prototype.start/stopWebsocketServer` - Starts and stops a Websocket server per-plugin. The port can either be specified or dyamically assigned. Examples of how to use this Websocket server (including sample code) can be found in #233.
+
 ### 3.1.x
 
 * **Addition** - `Generator.prototype.getGuides` was added. Given a document ID, it returns a promise that resolves with sets of horizontal and vertical guide positions for that document. See the JSDoc [here](https://github.com/adobe-photoshop/generator-core/blob/5e7919f048834c587d5208881c16e819b3c773d0/lib/generator.js#L1034) for details. Contributed by [@marekhrabe](https://github.com/marekhrabe/).
