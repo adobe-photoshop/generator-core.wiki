@@ -10,7 +10,7 @@
 
 * **Addition** - `Generator.prototype.get/setCustomOptions` and `Generator.prototype.update/deleteCustomOption` - Asynchronously reads/stores a dictionary per-plugin, or updates/deletes a key in that dictionary in the Photoshop memory space. Accessible via ExtendScript and CEP panels.
 
-* **Addition** - `Generator.prototype.start/stopWebsocketServer` - Starts and stops a Websocket server per-plugin. The port can either be specified or dyamically assigned. Examples of how to use this Websocket server (including sample code) can be found in #233.
+* **Addition** - `Generator.prototype.start/stopWebsocketServer` - Starts and stops a Websocket server per-plugin. The port can either be specified or dyamically assigned. Examples of how to use this Websocket server (including sample code) can be found in PR [#233](https://github.com/adobe-photoshop/generator-core/pull/233).
 
 ### 3.1.x
 
