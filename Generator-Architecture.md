@@ -64,7 +64,7 @@ There are three ways to enable the built-in Generator:
 
 1. When Generator is in the "undefined" state, if the user puts anything into the folder for third-party Generator plugins and (re)starts Photoshop, Generator will be automatically enabled. 
 
-2. Checking one of the menu items provided by built-in Generator plugins (if Generator is in state "undefined" or "disabled")
+2. Checking one of the menu items provided by built-in Generator plugins (if Generator is in state "undefined")
 
 3. Checking "Enable Generator" in the Plug-Ins preferences panel and clicking OK
 
@@ -86,9 +86,11 @@ The menu section for the built-in generator will be special in a number of ways:
 
 1. It will always be the first menu section.
 
-2. When the built-in generator is disabled, the menu will _still_ be populated with a "dummy" menu. In this case, Photoshop will use generate.jsx files (which will ONLY exist in the plugins we ship by default) to create menu entries for the built-in features. When one of these menu items is chosen (while the built-in generator is disabled) then the built-in generator will be enabled (and the checkbox checked in preferences), Generator will be started, and the built-in generator process will send the necessary commands to re-create (replace) the "dummy" menu. ~~If the user later disables Generator, then the first menu section will be reset to the "dummy" menus.~~ To make implementation easier, when a user disables the built-in Generator, the built-in section will be cleared completely and the "dummy" menus will not be re-added during _that execution_ of PS. When PS re-launches, the built-in Generator will then be in the "disabled" state and the dummy menus will be added. 
+2. When the built-in generator is in its "undefined" state (i.e. it has never been used, as described above), the "File > Generate" menu will be populated with a "dummy" menu. In this case, Photoshop will use JSX files placed in the `Presets/Scripts` directory (which will ONLY exist in the plugins we ship by default) to create menu entries for the built-in features. (`Presets/Scripts/generate.jsx` is an example.) When one of these dummy menu items is chosen, then the built-in generator will be enabled (and the checkbox checked in preferences), Generator will be started, and the built-in generator process will send the necessary commands to re-create (replace) the "dummy" menu.
 
-3. When a "dummy" menu item is chosen Photoshop will cache the menu events until the built-in Generator launched, initialized, and has replaced its menu items. Generator will send an "initialized" command to PS when it is ready. At that point, the menu events will be sent to that Generator process (KVLR connection)
+3. When a "dummy" menu item is chosen, Photoshop will cache the menu events until the built-in Generator launched, initialized, and has replaced its menu items. Generator will send an "initialized" command to PS when it is ready. At that point, the menu events will be sent to that Generator process (KVLR connection).
+
+4. If the user _explicitly_ disables generator in the preferences (after it has been enabled by any means), then the dummy menus will not be created (even on PS re-launch). Instead, the "Generate" menu will be disabled. Execution of ExtendScript code that would enable generator in the "undefined" state will _still_ enable Generator if Generator is in the "disabled" state.
 
 **Open question:** How do we know when PS can stop caching menu events if the menu event subscription never happens? Can we flush them at some point?  (e.g. the "generator-is-ready" command from above in the init section).  Will there be a timeout?
 
