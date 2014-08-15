@@ -313,6 +313,10 @@ Other events (present in the Photoshop Kevlar API since CS5.5)
 	desc1.putInteger( stringIDToTypeID( "height" ), maxThumbHeight );
 	desc1.putInteger( stringIDToTypeID( "format" ), 2 ); //only 2 == pixmap is supported for now
 
+	//Optional: "convertToWorkingRGBProfile" 
+	//if present and true, the thumbnail is converted to the working RGB space in "Color Settings..."
+	desc1.putBoolean( stringIDToTypeID( "convertToWorkingRGBProfile" ), true );
+
 	//Note: "interpolation", "transform", "bounds", "boundsOnly", and "thread"	
 	//are supported in background-only (layer-less) documents 	
 	//but only in version 15.0 and later.  "layerID" should be 0 in that case.	
