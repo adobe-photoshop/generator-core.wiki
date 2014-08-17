@@ -2,6 +2,8 @@
 
 ### 3.2.x
 
+* **Addition** - The settings parameter on `Generator.prototype.getPixmap` now respects an optional settings named `convertToWorkingRGBProfile`. If true, performs a color conversion on the pixels before they are sent to generator. The color is converted to the working RGB profile (specified for the document in PS). By default (when this setting is false), the "raw" RGB data is sent, which is what is usually desired. (Default: false)
+
 * **Addition** - The settings parameter on `Generator.prototype.getPixmap` now respects two new optional settings, `settings.compId` and `settings.compIndex`, either of which can be used to indicate which of the document's layer comps' settings should be used for pixmap generation.
 
 * **Addition** - Starting with of Photoshop 15.2, `Generator.prototype.savePixmap` respects a new optional setting, `settings.usePngquant`, which causes 8-bit PNGs to be processed with [pngquant](http://pngquant.org/) instead of ImageMagick. Contributed by [@pornel](https://github.com/pornel).
