@@ -1,5 +1,7 @@
 ## v2.x to v3.x
 
+### 3.3.x
+
 ### 3.2.x
 
 * **Addition** - A new method `Generator.prototype.getDocumentPixmap` was added that creates a pixmap of the entire document, exclusive of hidden layers. Contributed by [@marekhrabe](https://github.com/marekhrabe/).
