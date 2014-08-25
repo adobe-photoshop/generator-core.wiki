@@ -4,6 +4,8 @@
 
 ### 3.2.x
 
+Shipped with Photoshop 15.2.
+
 * **Addition** - A new method `Generator.prototype.getDocumentPixmap` was added that creates a pixmap of the entire document, exclusive of hidden layers. Contributed by [@marekhrabe](https://github.com/marekhrabe/).
 
 * **Addition** - The settings parameter on `Generator.prototype.getPixmap` now respects an optional setting named `convertToWorkingRGBProfile`. If true, performs a color conversion on the pixels before they are sent to generator. The color is converted to the working RGB profile (specified for the document in PS). By default (when this setting is false), the "raw" RGB data is sent, which is what is usually desired. (Default: false)
@@ -20,6 +22,8 @@
 
 ### 3.1.x
 
+Shipped with Photoshop 15.1.
+
 * **Addition** - `Generator.prototype.getGuides` was added. Given a document ID, it returns a promise that resolves with sets of horizontal and vertical guide positions for that document. See the JSDoc [here](https://github.com/adobe-photoshop/generator-core/blob/5e7919f048834c587d5208881c16e819b3c773d0/lib/generator.js#L1034) for details. Contributed by [@marekhrabe](https://github.com/marekhrabe/).
 
 * **Addition** - `Generator.prototype.getPixmap` now allows the user to specify a range of layers to composite together. The old `layerId` parameter is renamed to `layerSpec`. If it is passed a single number (as before) it works exactly as before (i.e. it is treated as a layer ID). Alternatively, the caller can specify an object of the format `{firstLayerIndex: number, lastLayerIndex: number, =hidden: Array.<number>}`. The first two properties specify the starting and ending indices (inclusive) to composite. The optional `hidden` parameter specifies an array of layer indices to hide in the composite. To read more about layer IDs and layer indices, see [[Understanding Layer IDs and Layer Indices]]
@@ -27,6 +31,9 @@
 * **Addition** - In PS <= 15.0, PSD smart objects were always scaled in pixel space, which led to fuzzy vectors. In PS >= 15.1, PSD smart objects will now be scaled in a vector-preserving way. `Generator.prototype.getPixmap` now supports an optional parameter `settings.forceSmartPSDPixelScaling` that, when set to `true`, will force the old behavior. This parameter defaults to `false`.
 
 ### 3.0.x
+
+Shipped with Photoshop 15.0.
+
 * **Change** - The parameter list for `Generator.prototype.getSVG` changed. The signature is now `documentId, layerId, settings`, and `settings` is an object that takes optional parameters. At this time, the only optional parameter is a single float: `scale`, which specifies a factor by which to scale the SVG relatively (1.0 for 100%). The old signature was `layerId, scale`, where `scale` was an optional float (equivalent in functionality to `settings.scale`).
 
 * **Addition** - A `version` property was added to `Generator.prototype`, which can be used to retrieve the version of generator-core (as a semver string).
