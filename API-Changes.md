@@ -6,6 +6,8 @@
 
 Shipped with Photoshop 15.2.
 
+* **Addition** - The settings parameter on `Generator.prototype.savePixmap` now respects an optional `lossless` property that indicates whether or not WebP files should be compressed losslessly. As before, WebP files are not losslessly compressed by default. Contributed by [@marekhrabe](https://github.com/marekhrabe/).
+
 * **Addition** - A new method `Generator.prototype.getDocumentPixmap` was added that creates a pixmap of the entire document, exclusive of hidden layers. Contributed by [@marekhrabe](https://github.com/marekhrabe/).
 
 * **Addition** - The settings parameter on `Generator.prototype.getPixmap` now respects an optional setting named `convertToWorkingRGBProfile`. If true, performs a color conversion on the pixels before they are sent to generator. The color is converted to the working RGB profile (specified for the document in PS). By default (when this setting is false), the "raw" RGB data is sent, which is what is usually desired. (Default: false)
