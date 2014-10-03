@@ -4,6 +4,7 @@
 
 To ship sometime after Photoshop 15.2.
 
+* **Addition** - Added a new method `Generator.prototype.copyToClipboard` that allows a string to be copied to the system clipboard. Contributed by [@marekhrabe](https://github.com/marekhrabe/).
 * **Addition** - The method `Generator.prototype.getDocumentInfo` now has an additional optional flag: `getPathData`. This defaults to `false`. If set to `true`, adds extended path data for all shape layers that would otherwise be included in the returned document info. This is the same data that can be retrieved by calling `Generator.prototype.getLayerShape`
  
 ### 3.2.x
