@@ -1,3 +1,5 @@
+**A note about versioning and private properties:** The Generator library uses the convention that underscore-prefixed properties (e.g., `PhotoshopClient.prototype._hostname`) are considered private and subject to change without prior notification. We strive to maintain reliable [semver](http://semver.org/)-compatible version numbers for the *public* API presented by Generator-core, but explicitly do *not* promise to maintain compatibility for private properties. If your plugin requires functionality that is only exposed via a private property that you think should be made public and stable, please file an issue!
+
 ## v2.x to v3.x
 
 ### 3.3.x
