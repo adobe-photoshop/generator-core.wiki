@@ -2,16 +2,20 @@
 
 ## v2.x to v3.x
 
+### 3.4.x
+
+Ship date TBD
+
 ### 3.3.x
 
-To ship sometime after Photoshop 15.2.
+To ship sometime after Photoshop 15.2.1
 
 * **Addition** - Added a new method `Generator.prototype.copyToClipboard` that allows a string to be copied to the system clipboard. Contributed by [@marekhrabe](https://github.com/marekhrabe/).
 * **Addition** - The method `Generator.prototype.getDocumentInfo` now has an additional optional flag: `getPathData`. This defaults to `false`. If set to `true`, adds extended path data for all shape layers that would otherwise be included in the returned document info. This is the same data that can be retrieved by calling `Generator.prototype.getLayerShape`
  
 ### 3.2.x
 
-To ship with Photoshop 15.2.
+Shipped with Photoshop 15.2.0 and 15.2.1
 
 * **Addition** - The settings parameter on `Generator.prototype.savePixmap` now respects an optional `lossless` property that indicates whether or not WebP files should be compressed losslessly. As before, WebP files are not losslessly compressed by default. Contributed by [@marekhrabe](https://github.com/marekhrabe/).
 
