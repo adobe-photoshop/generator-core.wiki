@@ -808,15 +808,15 @@ Replies to the above APIs are returned on the same socket as the JavaScript requ
   JavaScript to execute, a result from JavaScript execution, a JSON formatted event, or a KeepAlive request.
 	
 * Image = 3
-	+ Type (uint32)  either pixmap (1) or jpeg (2)
+	+ Type (byte)  either pixmap (2) or jpeg (1)
    
 	  If pixmap
 		- Width (uint32)
 		- Height (uint32)
 		- Row bytes (uint32)
-		- Mode (uint32)  (only 1, rgb, supported at present)
-		- # Channels (uint32)
-		- Bits per channel (uint32)
+		- Mode (byte)  (only 1, rgb, supported at present)
+		- # Channels (byte)
+		- Bits per channel (byte)
 		- (followed by ARGB pixels)
 		  
 	  If JPEG
