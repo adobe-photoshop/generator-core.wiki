@@ -356,6 +356,11 @@ Other events (present in the Photoshop Kevlar API since CS5.5)
 	//or
 	desc1.putInteger( stringIDToTypeID( "firstLayer" ), firsLayerIndex );
 	desc1.putInteger( stringIDToTypeID( "lastLayer" ), lastLayerIndex );
+
+	//WARNING: if firstLayer, lastLayer range includes a group layer,
+	//it must include the corresponding hidden "divider" layer at the bottom of the group
+	//(and vice-versa).  
+	//The range can also just include layers inside a group with no group layers at all.
 	
 	//firstLayer, lastLayer is a range of layers to include in the thumbnail.  If the range includes a group top layer,
 	//it needs to include all the group members, including one layer index below the lowest indexed group member (a hidden group bound layer)
