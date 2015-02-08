@@ -4,11 +4,13 @@
 
 ### 3.4.x
 
-Ship date TBD
+To ship sometime after Photoshop 15.2.2 / 2014.2.2
+
+* **Addition** - `Generator.prototype.getPixmap` has a new optional property on the `settings` parameter: `maxDimension`. This property allows the caller to configure the max dimension that a pixmap is allowed to have (in either width or height). If a requested pixmap would have either a width or height larger than the maximum allowed, the pixmap is scaled (by Photoshop) to the max dimension before it is sent to Generator. Previously, the max dimension was hardcoded to 10,000 pixels. Contributed by [@marekhrabe](https://github.com/marekhrabe/). 
 
 ### 3.3.x
 
-To ship sometime after Photoshop 15.2.1
+Shipped with Photoshop 15.2.2 / 2014.2.2
 
 * **Addition** - Added a new method `Generator.prototype.copyToClipboard` that allows a string to be copied to the system clipboard. Contributed by [@marekhrabe](https://github.com/marekhrabe/).
 * **Addition** - The method `Generator.prototype.getDocumentInfo` now has an additional optional flag: `getPathData`. This defaults to `false`. If set to `true`, adds extended path data for all shape layers that would otherwise be included in the returned document info. This is the same data that can be retrieved by calling `Generator.prototype.getLayerShape`
