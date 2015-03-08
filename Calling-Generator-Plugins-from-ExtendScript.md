@@ -1,3 +1,5 @@
+**Important Note:** These events will _only_ be sent to the built-in (launched by Photoshop) Generator process that communicates with Photoshop over pipes. These events will _not_ be sent to Generator processes connected via sockets. For more on the Generator architecture, please see: https://github.com/adobe-photoshop/generator-core/wiki/Generator-Architecture
+
 To invoke a Generator plug-in from a Photoshop ExtendScript (JSX) script (e.g. from the ExtendScript Toolkit or in an HTML5 panel), the simplest method is to trigger a Generator menu event. On the ExtendScript (Photoshop) side, this can be done with the following code:
 
 ```js
