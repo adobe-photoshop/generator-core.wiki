@@ -31,6 +31,12 @@ imageChanged only:
 * imageChanged reports empty layer selections as {selection":[]}
 
 
+## What's new in 16.0
+
+* Version changed to 1.3.0
+* Multiple layer fx. If the following keys are present in the layer object, they contain arrays of the corresponding fx: dropShadowMulti, innerShadowMulti, solidFillMulti, gradientFillMulti, frameFXMulti
+* Artboards. New layer object key: artboard, contains artboardRect, a rect object, if the layer is an artboard.  
+
 ## The Generator JSON format
 
 ```javascript
