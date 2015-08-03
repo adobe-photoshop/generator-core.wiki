@@ -2,6 +2,10 @@
 
 ## v2.x to v3.x
 
+### 3.5.x
+
+* **Addition** - `Generator.prototype.startWebsocketServer` has a new optional parameter `domain`.  If a node Module is provided, it will be used to register a `Domain` on the server after it is started.  See `lib/rpc/DomainManager.loadDomainModule()` for more information.  Previously, domains were registered by the client which would provide a full local file path to the domain specification.  Now it is possible for plugins to register domains at start-up.
+
 ### 3.4.x
 
 To ship sometime after Photoshop 15.2.2 / 2014.2.2
