@@ -628,7 +628,7 @@ Other events (present in the Photoshop Kevlar API since CS5.5)
 
 
  Returns JSON for requested image/layer attributes. See JSONFormat.txt for details
- Sample reply:
+ 	Sample reply:
 	{
 	    "version": "1.3.0",
 	    "timeStamp": 1445656724.104,
