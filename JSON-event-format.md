@@ -41,9 +41,8 @@ imageChanged only:
 
 * Version changed to 1.4.0
 * New artboard protection lock type, "artboardAutonest" reported in protection change/info
-* Improvements to event reporting for:
-* 	Duplicate layer & Group layers (send layer:added:true/clipped: instead of image:changed:true)
-* 	Smart object edit (sends layer:smartObject:{} instead of layer:changed:true)
+* Duplicate layer & Group layers send layer:added:true/clipped: instead of image:changed:true
+* Smart object edit sends layer:smartObject:{} instead of layer:changed:true
 * Also see Kevlar API addition for new parameters in the various send*ToNetworkClient APIs
 
 ## The Generator JSON format
