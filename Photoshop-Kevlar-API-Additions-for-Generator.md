@@ -297,6 +297,16 @@ Other events (present in the Photoshop Kevlar API since CS5.5)
 	desc1.putInteger( stringIDToTypeID( "height" ), thumbHeight );
 	desc1.putInteger( stringIDToTypeID( "format" ), formatIndex ); //1 is JPEG, 2 is pixmap (uncompressed w/ transparency)
 
+	// "placedID" : Photoshop 16.1 and later, optional. reference smart object(s) within the document
+	//series of "ID" from layer:smartObject:{} or "placedID" from "image:placed:[{}]"
+
+	//var placedList = new ActionList();
+	//placedList.putString( "37b45136-b6b4-1178-944f-cc2a4c1f14fc", ); 
+	//placedList.putString( "354d49de-b6b4-1178-944f-cc2a4c1f14fc" ); //if nested. within the previous smart object
+	//placedList.putString( "354d49dd-b6b4-1178-944f-cc2a4c1f14fc" ); //etc, up to 5 ids
+	//desc1.putList( stringIDToTypeID( "placedID" ), placedList );
+
+
 	executeAction( idNS, desc1, DialogModes.NO );
 
  The thumbnail pixels are returned as message type Image in the requested format
@@ -497,6 +507,15 @@ Other events (present in the Photoshop Kevlar API since CS5.5)
 	var desc1 = new ActionDescriptor();
 
 	desc1.putInteger( stringIDToTypeID( "documentID" ), docID ); //optional document id, uses active doc if not specified
+
+	// "placedID" : Photoshop 16.1 and later, optional. reference smart object(s) within the document
+	//series of "ID" from layer:smartObject:{} or "placedID" from "image:placed:[{}]"
+
+	//var placedList = new ActionList();
+	//placedList.putString( "37b45136-b6b4-1178-944f-cc2a4c1f14fc", ); 
+	//placedList.putString( "354d49de-b6b4-1178-944f-cc2a4c1f14fc" ); //if nested. within the previous smart object
+	//placedList.putString( "354d49dd-b6b4-1178-944f-cc2a4c1f14fc" ); //etc, up to 5 ids
+	//desc1.putList( stringIDToTypeID( "placedID" ), placedList );
 
 	//which layers (use one of the following forms)
 	desc1.putBoolean( stringIDToTypeID( "selectedLayers" ), true );
@@ -1074,8 +1093,20 @@ Other events (present in the Photoshop Kevlar API since CS5.5)
 	var idNS = stringIDToTypeID( "sendDocumentStreamToNetworkClient" );
 	var desc1 = new ActionDescriptor();
 	desc1.putInteger( stringIDToTypeID( "documentID" ), docID ); //optional document id, uses active doc if not specified
+
+	// "placedID" : Photoshop 16.1 and later, optional. reference smart object(s) within the document
+	//series of "ID" from layer:smartObject:{} or "placedID" from "image:placed:[{}]"
+
+	//var placedList = new ActionList();
+	//placedList.putString( "37b45136-b6b4-1178-944f-cc2a4c1f14fc", ); 
+	//placedList.putString( "354d49de-b6b4-1178-944f-cc2a4c1f14fc" ); //if nested. within the previous smart object
+	//placedList.putString( "354d49dd-b6b4-1178-944f-cc2a4c1f14fc" ); //etc, up to 5 ids
+	//desc1.putList( stringIDToTypeID( "placedID" ), placedList );
+
 	desc1.putBoolean( stringIDToTypeID( "selectedLayers" ), selectedLayers ); //return placed smart object stream the selected layers
 	desc1. putInteger( stringIDToTypeID( "layerID" ), layerID ); //return file for smart object with this layer id
+	desc1. putInteger( stringIDToTypeID( "ID" ), placedID ); //return file for smart object with this placed id ("ID" from layer:smartObject:{} or "placedID" from "image:placed:[{}]")
+
 
 	desc1.putLargeInteger( stringIDToTypeID( "position" ), pos ); //optional, offset into file (defaults to 0)
 	desc1. putLargeInteger( stringIDToTypeID( "size" ), six ); //optional, number of bytes to return (defaults to all bytes)
