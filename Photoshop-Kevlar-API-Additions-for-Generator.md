@@ -629,53 +629,54 @@ Other events (present in the Photoshop Kevlar API since CS5.5)
 
  Returns JSON for requested image/layer attributes. See JSONFormat.txt for details
  	Sample reply:
-	{
-	    "version": "1.3.0",
-	    "timeStamp": 1445656724.104,
-	    "count": 5,
-	    "id": 1484,
-	    "layers": [{
-	        "id": 3,
-	        "index": 2,
-	        "type": "shapeLayer",
-	        "name": "Ellipse 2",
-	        "layerEffects": {
-	            "dropShadow": {
-	                "enabled": true,
-	                "present": true,
-	                "showInDialog": true,
-	                "mode": "multiply",
-	                "color": {
-	                    "red": 0,
-	                    "green": 0,
-	                    "blue": 0
-	                },
-	                "opacity": {
-	                    "value": 35,
-	                    "units": "percentUnit"
-	                },
-	                "useGlobalAngle": true,
-	                "localLightingAngle": {
-	                    "value": 90,
-	                    "units": "angleUnit"
-	                },
-	                "distance": 3,
-	                "chokeMatte": 0,
-	                "blur": 7,
-	                "noise": {
-	                    "value": 0,
-	                    "units": "percentUnit"
-	                },
-	                "antiAlias": false,
-	                "transferSpec": {
-	                    "name": "Linear"
-	                },
-	                "layerConceals": true
-	            }
-	        }
-	    }]
-	}
 
+			{
+
+			"version": "1.3.0",
+		    "timeStamp": 1445656724.104,
+		    "count": 5,
+		    "id": 1484,
+		    "layers": [{
+		        "id": 3,
+		        "index": 2,
+		        "type": "shapeLayer",
+		        "name": "Ellipse 2",
+		        "layerEffects": {
+		            "dropShadow": {
+		                "enabled": true,
+		                "present": true,
+		                "showInDialog": true,
+		                "mode": "multiply",
+		                "color": {
+		                    "red": 0,
+		                    "green": 0,
+		                    "blue": 0
+		                },
+		                "opacity": {
+		                    "value": 35,
+		                    "units": "percentUnit"
+		                },
+		                "useGlobalAngle": true,
+		                "localLightingAngle": {
+		                    "value": 90,
+		                    "units": "angleUnit"
+		                },
+		                "distance": 3,
+		                "chokeMatte": 0,
+		                "blur": 7,
+		                "noise": {
+		                    "value": 0,
+		                    "units": "percentUnit"
+		                },
+		                "antiAlias": false,
+		                "transferSpec": {
+		                    "name": "Linear"
+		                },
+		                "layerConceals": true
+		            }
+		        }
+		    }]
+		}
 
 
 	(note "count" is only present in Photoshop versions 14.2 and later, version will be 1.0.0 in Photoshop 14.1, and 1.1.0 in 14.2)
