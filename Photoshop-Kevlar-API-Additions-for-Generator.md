@@ -545,88 +545,138 @@ Other events (present in the Photoshop Kevlar API since CS5.5)
 
  Return complete document info in JSON format. Produces a similar response as  networkEventSubscribe(imageChanged), essentially forcing all possible changes for the docs/layers/comps
 
+
 	var idNS = stringIDToTypeID( "sendDocumentInfoToNetworkClient" );
 	var desc1 = new ActionDescriptor();
-	desc1.putInteger( stringIDToTypeID( "documentID" ), docID ); //optional document id, uses active doc if not specified
+
+	//optional document id, uses active doc if not specified
+	//desc1.putInteger( stringIDToTypeID( "documentID" ), docID ); 
+
+	//optional, selectedLayers
+	//only get info for the selected layers (default to false)
+ 
+	desc1.putBoolean( stringIDToTypeID( "selectedLayers" ), false );
+
+	//optional boolean switches for more info (these all default to false):
+
+	//expandSmartObjects: recurse into placed (smart object) documents, return doc info for all smart object (placed) documents (can be slow)
+	//desc1.putBoolean( stringIDToTypeID( "expandSmartObjects" ), true ); 
+
+	//getTextStyles: get limited text/style info for text layers, return in "text" param of layer info, can be slow
+	//desc1.putBoolean( stringIDToTypeID( "getTextStyles" ), true );
+
+	//getFullTextStyles: get all text/style info for text layers, return in "text" param of layer info, can be rather verbose and slow
+	//getTextStyles should also be set to true
+	//desc1.putBoolean( stringIDToTypeID( "getFullTextStyles" ), true ); //get all text/style info for text layers 
+
+	//getPathData: return path data for shape layers (same data/format as sendLayerShapeToNetworkClient)
+	//desc1.putBoolean( stringIDToTypeID( "getPathData" ), true );
+
+	//getCompLayerSettings: send actual layer settings in comps (not just the comp ids/useVisibility/usePosition/useAppearance)
+	//desc1.putBoolean( stringIDToTypeID( "getCompLayerSettings" ), true ); 
+
+	//getDefaultLayerFX (PS 14.2 and later): send all fx settings for enabled fx, even if they match the defaults
+	desc1.putBoolean( stringIDToTypeID( "getDefaultLayerFX" ), true );
 
 	//optional compInfo/imageInfo/layerInfo. 
 	//specify which info to send (image-specific, layer-specific, comp-specific)
 	//If none of these is specified, all three default to true
 	//otherwise it just returns the true values
 
-	desc1.putBoolean( stringIDToTypeID( "compInfo" ), sendCompInfo );
-	desc1.putBoolean( stringIDToTypeID( "imageInfo" ), sendImageInfo ); 
-	desc1.putBoolean( stringIDToTypeID( "layerInfo" ), sendLayerInfo );
+	desc1.putBoolean( stringIDToTypeID( "compInfo" ), false );
+	desc1.putBoolean( stringIDToTypeID( "imageInfo" ), true ); 
+	desc1.putBoolean( stringIDToTypeID( "layerInfo" ), true );
 
 	//optional whichInfo: allows even more specificity of the info returned
 	//generally follows format of the returned info (see JSON info format)
 
 	var whichInfoDesc = new ActionDescriptor();
 	var layerInfoDesc = new ActionDescriptor();
-
-	//Specify which info to get.  Add true for each param from JSON layer object you want
-	//allInfo gets everything
-	layerInfoDesc.putBoolean( stringIDToTypeID( "text" ), true ); 
-	layerInfoDesc.putBoolean( stringIDToTypeID( "path" ), true ); 
-	//-or-
-	layerInfoDesc.putBoolean( stringIDToTypeID( "allInfo" ), true ); 
+	var compInfoDesc = new ActionDescriptor();
 
 	//Specify the layer or layers
 
-	layerInfoDesc.putInteger( stringIDToTypeID( "layerID" ), layerID ); 
+	//layerInfoDesc.putInteger( stringIDToTypeID( "layerID" ), 4 );  //required, 0 or valid id
+
+	layerInfoDesc.putBoolean( stringIDToTypeID( "selectedLayers" ), true ); //optional
+	//and/or
+	layerInfoDesc.putInteger( stringIDToTypeID( "firstLayer" ), 0 ); //optional, first layer index to include
+	layerInfoDesc.putInteger( stringIDToTypeID( "lastLayer" ), 7 );  //optional, last ""
+
+	//Specify which info to get.  Add true for each param from JSON layer object you want
+	//allInfo gets everything
+	//layerInfoDesc.putBoolean( stringIDToTypeID( "text" ), true ); 
+	//layerInfoDesc.putBoolean( stringIDToTypeID( "blendOptions" ), true ); 
+	//layerInfoDesc.putBoolean( stringIDToTypeID( "strokeStyle" ), true ); 
+	//layerInfoDesc.putBoolean( stringIDToTypeID( "fill" ), true ); 
+	layerInfoDesc.putBoolean( stringIDToTypeID( "layerEffects" ), true ); 
+	//layerInfoDesc.putBoolean( stringIDToTypeID( "path" ), true );  //include path
+	layerInfoDesc.putBoolean( stringIDToTypeID( "name" ), true ); //include name
+	layerInfoDesc.putBoolean( stringIDToTypeID( "type" ), true );  //etc.
+
 	//-or-
-	layerInfoDesc.putBoolean( stringIDToTypeID( "selectedLayers" ), true ); 
-	//-or-
-	layerInfoDesc.putInteger( stringIDToTypeID( "firstLayer" ), firstLayerIndex ); 
-	layerInfoDesc.putInteger( stringIDToTypeID( "lastLayer" ), lastLayerIndex ); 
+	//layerInfoDesc.putBoolean( stringIDToTypeID( "allInfo" ), true );  //gets all the layer info
 
-	whichInfoDesc.putObject( stringIDToTypeID( "layers" ), layerInfoDesc );
+       //both layers and comps are required, will respect the "layerInfo" and "compInfo" booleans above.
+	whichInfoDesc.putObject( stringIDToTypeID( "layers" ), stringIDToTypeID( "layers" ), layerInfoDesc );
+	whichInfoDesc.putObject( stringIDToTypeID( "comps" ), stringIDToTypeID( "comps" ), compInfoDesc );
 
-	//image-wide params to get go into  whichInfo
-	desc1.putBoolean( stringIDToTypeID( "size" ), true );
+	desc1.putObject( stringIDToTypeID( "whichInfo" ), stringIDToTypeID( "whichInfo" ), whichInfoDesc );
 
-	desc1.putObject( stringIDToTypeID( "whichInfo" ), whichInfoDesc );
-
-
-	//optional, selectedLayers
-	//only get info for the selected layers (default to false)
- 
-	desc1.putBoolean( stringIDToTypeID( "selectedLayers" ), selectedLayers );
-
-	//optional boolean switches for more info (these all default to false):
-
-	//expandSmartObjects: recurse into placed (smart object) documents, return doc info for all smart object (placed) documents
-	desc1.putBoolean( stringIDToTypeID( "expandSmartObjects" ), expandSmartObjects ); 
-
-	//getTextStyles: get limited text/style info for text layers, return in "text" param of layer info
-	desc1.putBoolean( stringIDToTypeID( "getTextStyles" ), getTextStyles );
-
-	//getFullTextStyles: get all text/style info for text layers, return in "text" param of layer info, can be rather verbose
-	desc1.putBoolean( stringIDToTypeID( "getFullTextStyles" ), getFullTextStyles ); //get all text/style info for text layers 
-
-	//getPathData: return path data for shape layers (same data/format as sendLayerShapeToNetworkClient)
-	desc1.putBoolean( stringIDToTypeID( "getPathData" ), getPathData );
-
-	//getCompLayerSettings: send actual layer settings in comps (not just the comp ids/useVisibility/usePosition/useAppearance)
-	desc1.putBoolean( stringIDToTypeID( "getCompLayerSettings" ), getCompLayerSettings ); 
-
-	//getDefaultLayerFX (PS 14.2 and later): send all fx settings for enabled fx, even if they match the defaults
-	desc1.putBoolean( stringIDToTypeID( "getDefaultLayerFX" ), getDefaultLayerFX );
 
 	executeAction( idNS, desc1, DialogModes.NO );
 
+
  Returns JSON for requested image/layer attributes. See JSONFormat.txt for details
  Sample reply:
+	{
+	    "version": "1.3.0",
+	    "timeStamp": 1445656724.104,
+	    "count": 5,
+	    "id": 1484,
+	    "layers": [{
+	        "id": 3,
+	        "index": 2,
+	        "type": "shapeLayer",
+	        "name": "Ellipse 2",
+	        "layerEffects": {
+	            "dropShadow": {
+	                "enabled": true,
+	                "present": true,
+	                "showInDialog": true,
+	                "mode": "multiply",
+	                "color": {
+	                    "red": 0,
+	                    "green": 0,
+	                    "blue": 0
+	                },
+	                "opacity": {
+	                    "value": 35,
+	                    "units": "percentUnit"
+	                },
+	                "useGlobalAngle": true,
+	                "localLightingAngle": {
+	                    "value": 90,
+	                    "units": "angleUnit"
+	                },
+	                "distance": 3,
+	                "chokeMatte": 0,
+	                "blur": 7,
+	                "noise": {
+	                    "value": 0,
+	                    "units": "percentUnit"
+	                },
+	                "antiAlias": false,
+	                "transferSpec": {
+	                    "name": "Linear"
+	                },
+	                "layerConceals": true
+	            }
+	        }
+	    }]
+	}
 
-	{"version":"1.1.0",
-	"timeStamp":1371767693.630,
-	"count":999,
-	"id":1116,
-	"file":"Untitled-1",
-	"bounds":{"top":0,"left":0,"bottom":360,"right":504},
-	"resolution":72.000000,
-	"globalLight":{"angle":120,"altitude":30},
-	"generatorSettings":false}
+
 
 	(note "count" is only present in Photoshop versions 14.2 and later, version will be 1.0.0 in Photoshop 14.1, and 1.1.0 in 14.2)
 	
