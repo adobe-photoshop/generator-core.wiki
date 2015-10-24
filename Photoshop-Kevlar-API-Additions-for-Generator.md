@@ -546,137 +546,509 @@ Other events (present in the Photoshop Kevlar API since CS5.5)
  Return complete document info in JSON format. Produces a similar response as  networkEventSubscribe(imageChanged), essentially forcing all possible changes for the docs/layers/comps
 
 
+// Sample code for getting document info with sendDocumentInfoToNetworkClient
+
 	var idNS = stringIDToTypeID( "sendDocumentInfoToNetworkClient" );
-	var desc1 = new ActionDescriptor();
+	var desc = new ActionDescriptor();
 
-	//optional document id, uses active doc if not specified
-	//desc1.putInteger( stringIDToTypeID( "documentID" ), docID ); 
+	//All parameters are optional
 
-	//optional, selectedLayers
-	//only get info for the selected layers (default to false)
- 
-	desc1.putBoolean( stringIDToTypeID( "selectedLayers" ), false );
+	// "version:: optional requested version (you always get the current version back, but this does a sanity check, and errors on an incompatible version)
+	desc.putString( stringIDToTypeID( "version" ), "1.4.0");
 
-	//optional boolean switches for more info (these all default to false):
+	// ----------------------------------------------------------------
+	//Target of info request (by default gets info for active document)
 
-	//expandSmartObjects: recurse into placed (smart object) documents, return doc info for all smart object (placed) documents (can be slow)
-	//desc1.putBoolean( stringIDToTypeID( "expandSmartObjects" ), true ); 
+	//"documentID" : optional document id, uses active doc if not specified
+	//desc.putInteger( stringIDToTypeID( "documentID" ), 42 ); 
 
-	//getTextStyles: get limited text/style info for text layers, return in "text" param of layer info, can be slow
-	//desc1.putBoolean( stringIDToTypeID( "getTextStyles" ), true );
+	// Photoshop 16.1 and later
+	// "placedID" :  optional. reference smart object(s) within the document
+	//list of up to five placed IDs that are a path into the smart object hierarchy (each successive id is a smart object nested
+	//in the previous id.  Similar to placedID in sendLayerThumbnailToNetworkClient.
+	// of "ID" from layer:smartObject:{} or "placedID" from "image:placed:[{}]"
 
-	//getFullTextStyles: get all text/style info for text layers, return in "text" param of layer info, can be rather verbose and slow
-	//getTextStyles should also be set to true
-	//desc1.putBoolean( stringIDToTypeID( "getFullTextStyles" ), true ); //get all text/style info for text layers 
 
-	//getPathData: return path data for shape layers (same data/format as sendLayerShapeToNetworkClient)
-	//desc1.putBoolean( stringIDToTypeID( "getPathData" ), true );
+	//var placedList = new ActionList();
+	//placedList.putString( "9d79145d-ba20-1178-860a-9aaf4074c344" ); 
+	//desc.putList( stringIDToTypeID( "placedID" ), placedList );
 
-	//getCompLayerSettings: send actual layer settings in comps (not just the comp ids/useVisibility/usePosition/useAppearance)
-	//desc1.putBoolean( stringIDToTypeID( "getCompLayerSettings" ), true ); 
+	//16.1 and later
+	// "layerID","firstLayer","lastLayer": 16.1 and later, just get info for these layers
+	// default is to use all layers.  Similar to sendLayerThumbnailToNetworkClient
+	// "selectedLayers" : default is false, just get info for the selected layer(s)
 
-	//getDefaultLayerFX (PS 14.2 and later): send all fx settings for enabled fx, even if they match the defaults
-	desc1.putBoolean( stringIDToTypeID( "getDefaultLayerFX" ), true );
+	//desc.putInteger( stringIDToTypeID( "layerID" ), 5 );
+	//-or-
+	//desc.putInteger( stringIDToTypeID( "firstLayer" ), 2 );
+	//desc.putInteger( stringIDToTypeID( "lastLayer" ), 5 );
+	//-or-
+	desc.putBoolean( stringIDToTypeID( "selectedLayers" ), true);
 
-	//optional compInfo/imageInfo/layerInfo. 
-	//specify which info to send (image-specific, layer-specific, comp-specific)
-	//If none of these is specified, all three default to true
-	//otherwise it just returns the true values
+	// ----------------------------------------------------------------
 
-	desc1.putBoolean( stringIDToTypeID( "compInfo" ), false );
-	desc1.putBoolean( stringIDToTypeID( "imageInfo" ), true ); 
-	desc1.putBoolean( stringIDToTypeID( "layerInfo" ), true );
+	// "expandSmartObjects": default is false, recursively get doc info for any smart objects. can be slow
+	desc.putBoolean( stringIDToTypeID( "expandSmartObjects" ), true);
 
-	//optional whichInfo: allows even more specificity of the info returned
+	// "getTextStyles": default is false, return more detailed text info. can be slow
+	//desc.putBoolean( stringIDToTypeID( "getTextStyles" ), true);
+
+	// "getFullTextStyles" : default is false, return all text information (getTextStyles must also be true)
+	//desc.putBoolean( stringIDToTypeID( "getFullTextStyles" ), false);
+
+	// "getDefaultLayerFX": default is false, return all layer fx even if they are disabled
+	desc.putBoolean( stringIDToTypeID( "getDefaultLayerFX" ), true);
+
+	// "getCompLayerSettings": default is false, enumerate layer settings in layer comps
+	//desc.putBoolean( stringIDToTypeID( "getCompLayerSettings" ), true);
+
+	// "getPathData": default is false, return path control points for shapes
+	//desc.putBoolean( stringIDToTypeID( "getPathData" ), true);
+
+	//"imageInfo": return image-wide info (size, resolution etc.), default is !"selectedLayers" (true iff selectedLayers is false or missing)
+	desc.putBoolean( stringIDToTypeID( "imageInfo" ), true ); 
+
+	//"compInfo": return comp info in "comps" array, default is true, default is !"selectedLayers" (true iff selectedLayers is false or missing)
+	desc.putBoolean( stringIDToTypeID( "compInfo" ), true );
+
+	//"layerInfo": return layer info in "layers" array, default is true
+	desc.putBoolean( stringIDToTypeID( "layerInfo" ), true );
+
+	//16.1 and later "includeAncestors": include surrounding layer groups if doing selected layers/range/single layer id. default is true
+	//should only be used with single layers (otherwise grouping may not be accurate)
+	//desc.putBoolean( stringIDToTypeID( "includeAncestors" ), false );
+
+	// ----------------------------------------------------------------
+
+	//"whichInfo": allows more specificity of the attributes returned
 	//generally follows format of the returned info (see JSON info format)
+	//helps to reduce the calcuation needed if you just need certain info or certain layers.
+
+	//Version notes
+	//In 16.0 and earlier
+	//  	Both "layers" and "comps" are required
+	//		layers:text or layers:path would force expansion (getTextStyles, getPathData to true)
+	//		presence of whichInfo:placed forces expandSmartObjects to true, if it's absent expandSmartObjects is forced to false
+	//		individual image attributes aren't supported
+	//		to specify a layer, layerID/firstLayer/lastLayer need to go in whichInfo->layers
+	//		layerID needs to be 0, or a valid layer id.
+	//in 16.1 and later, 
+	//		Both "layers" and "comps" are optional (if missing no layer or comp info is returned at all)
+	//		the getTextStyles/getPathData/expandSmartObjects flags are always respected for layers:text, path
+	//		layerID/firstLayer/lastLayer are read from top level (or from whichInfo.layers if layerID/firstLayer/lastLayer is present there)
+	//		layerID is optional
+
+	//examples
+
+	//get just the layer smartObject info
+
+	//whichInfo:{
+	//layers:{smartObject:true}
+	//}
+
+	//get just the comp layer settings
+
+	//whichInfo:{
+	//comps:{layerSettings:true}
+	//}
+
+	//get all info for the layer with layerID, id (you can specify layerID in the top level descriptor in 16.1 and later)
+	//whichInfo:{
+	//layers:{allInfo:true}
+	//}
+
+	//get just the layer text info 
+	//whichInfo:{
+	//layers:{text:true}
+	//}
+
+	//get just the image size
+	//whichInfo:{
+	//bounds:true
+	//}
+
+	//equivalent to no whichInfo (get all info)
+	//whichInfo:{
+	//
+	//allInfo:true
+	//layers:{allInfo:true}
+	//comps:{allInfo:true}
+	//}
 
 	var whichInfoDesc = new ActionDescriptor();
 	var layerInfoDesc = new ActionDescriptor();
 	var compInfoDesc = new ActionDescriptor();
 
-	//Specify the layer or layers
 
-	//layerInfoDesc.putInteger( stringIDToTypeID( "layerID" ), 4 );  //required, 0 or valid id
+	//layer target qualifier
+	//Version 16.0 and earlier: specify the layer or layers for whichInfo in layers descriptor.
+	//As noted above, n 16.1 and later, you also can specify layerID/firstLayer/lastLayer in the top level descriptor
+	//In 16.0 and earlier, layerID must be 0 or a valid layerID
+	//Version 16.1: if any layerID/selectedLayers/firstLayer/lastLayer is here, it will override the top level descriptor
 
-	layerInfoDesc.putBoolean( stringIDToTypeID( "selectedLayers" ), true ); //optional
-	//and/or
-	layerInfoDesc.putInteger( stringIDToTypeID( "firstLayer" ), 0 ); //optional, first layer index to include
-	layerInfoDesc.putInteger( stringIDToTypeID( "lastLayer" ), 7 );  //optional, last ""
+	layerInfoDesc.putInteger( stringIDToTypeID( "layerID" ), 0 );  // 0 if multiple layers, valid id if single layer
+	//and
+	//layerInfoDesc.putBoolean( stringIDToTypeID( "selectedLayers" ), true ); 
+	//-or- a range:
+	//layerInfoDesc.putInteger( stringIDToTypeID( "firstLayer" ), 2 );
+	//layerInfoDesc.putInteger( stringIDToTypeID( "lastLayer" ), 5 );
 
+	//layer attributes
 	//Specify which info to get.  Add true for each param from JSON layer object you want
-	//allInfo gets everything
-	//layerInfoDesc.putBoolean( stringIDToTypeID( "text" ), true ); 
-	//layerInfoDesc.putBoolean( stringIDToTypeID( "blendOptions" ), true ); 
-	//layerInfoDesc.putBoolean( stringIDToTypeID( "strokeStyle" ), true ); 
-	//layerInfoDesc.putBoolean( stringIDToTypeID( "fill" ), true ); 
-	layerInfoDesc.putBoolean( stringIDToTypeID( "layerEffects" ), true ); 
-	//layerInfoDesc.putBoolean( stringIDToTypeID( "path" ), true );  //include path
-	layerInfoDesc.putBoolean( stringIDToTypeID( "name" ), true ); //include name
-	layerInfoDesc.putBoolean( stringIDToTypeID( "type" ), true );  //etc.
+	//-or- one or more individual attributes, e.g.
 
-	//-or-
-	//layerInfoDesc.putBoolean( stringIDToTypeID( "allInfo" ), true );  //gets all the layer info
+	layerInfoDesc.putBoolean( stringIDToTypeID( "type" ), true ); 
+	layerInfoDesc.putBoolean( stringIDToTypeID( "name" ), true ); 
+	// layerInfoDesc.putBoolean( stringIDToTypeID( "protection" ), true ); 
+	// layerInfoDesc.putBoolean( stringIDToTypeID( "bounds" ), true ); 
+	// layerInfoDesc.putBoolean( stringIDToTypeID( "visible" ), true ); 
+	// layerInfoDesc.putBoolean( stringIDToTypeID( "clipped" ), true ); 
+	// layerInfoDesc.putBoolean( stringIDToTypeID( "fill" ), true ); 
+	// layerInfoDesc.putBoolean( stringIDToTypeID( "blendOptions" ), true ); 
+	// layerInfoDesc.putBoolean( stringIDToTypeID( "layerEffects" ), true ); 
+	// layerInfoDesc.putBoolean( stringIDToTypeID( "strokeStyle" ), true ); 
+	// layerInfoDesc.putBoolean( stringIDToTypeID( "mask" ), true ); 
+	// layerInfoDesc.putBoolean( stringIDToTypeID( "pixels" ), true ); 
+	// layerInfoDesc.putBoolean( stringIDToTypeID( "generatorSettings" ), true ); 
+	// layerInfoDesc.putBoolean( stringIDToTypeID( "path" ), true ); 
+	// layerInfoDesc.putBoolean( stringIDToTypeID( "text" ), true ); 
+	// layerInfoDesc.putBoolean( stringIDToTypeID( "smartObject" ), true ); 
+	layerInfoDesc.putBoolean( stringIDToTypeID( "artboard" ), true ); 
 
-       //both layers and comps are required, will respect the "layerInfo" and "compInfo" booleans above.
+	//or everything
+	//layerInfoDesc.putBoolean( stringIDToTypeID( "allInfo" ), true ); 
+
+	//comp attributes
+	//include layer settings in comp reporting
+	compInfoDesc.putBoolean( stringIDToTypeID( "layerSettings" ), true ); 
+
+	//image attributes
+	//16.1 only (16.0 and earlier will ignore these except for placed which forces the value of expandSmartObjects,
+	//and allInfo which forces all image attributes)
+
+	//whichInfoDesc.putBoolean( stringIDToTypeID( "resolution" ), true );
+	//whichInfoDesc.putBoolean( stringIDToTypeID( "globalLight" ), true );
+	whichInfoDesc.putBoolean( stringIDToTypeID( "file" ), true );
+	whichInfoDesc.putBoolean( stringIDToTypeID( "placed" ), true ); //16.1 ignores, uses expandSmartObjects
+	//whichInfoDesc.putBoolean( stringIDToTypeID( "selection" ), true );
+	//whichInfoDesc.putBoolean( stringIDToTypeID( "generatorSettings" ), true );
+	whichInfoDesc.putBoolean( stringIDToTypeID( "bounds" ), true );
+
+	//whichInfoDesc.putBoolean( stringIDToTypeID( "allInfo" ), true );  //everything
+
+	//16.0 and earlier requires both layers/comps to be present
+	//In 16.1 and later both are optional (missing implies no comp/layer info)
+
 	whichInfoDesc.putObject( stringIDToTypeID( "layers" ), stringIDToTypeID( "layers" ), layerInfoDesc );
 	whichInfoDesc.putObject( stringIDToTypeID( "comps" ), stringIDToTypeID( "comps" ), compInfoDesc );
+	desc.putObject( stringIDToTypeID( "whichInfo" ), stringIDToTypeID( "whichInfo" ), whichInfoDesc );
 
-	desc1.putObject( stringIDToTypeID( "whichInfo" ), stringIDToTypeID( "whichInfo" ), whichInfoDesc );
-
-
-	executeAction( idNS, desc1, DialogModes.NO );
+	executeAction( idNS, desc, DialogModes.NO );
 
 
  Returns JSON for requested image/layer attributes. See JSONFormat.txt for details
  	Sample reply:
 
-			{
-
-			"version": "1.3.0",
-		    "timeStamp": 1445656724.104,
-		    "count": 5,
-		    "id": 1484,
-		    "layers": [{
-		        "id": 3,
-		        "index": 2,
-		        "type": "shapeLayer",
-		        "name": "Ellipse 2",
-		        "layerEffects": {
-		            "dropShadow": {
-		                "enabled": true,
-		                "present": true,
-		                "showInDialog": true,
-		                "mode": "multiply",
-		                "color": {
-		                    "red": 0,
-		                    "green": 0,
-		                    "blue": 0
-		                },
-		                "opacity": {
-		                    "value": 35,
-		                    "units": "percentUnit"
-		                },
-		                "useGlobalAngle": true,
-		                "localLightingAngle": {
-		                    "value": 90,
-		                    "units": "angleUnit"
-		                },
-		                "distance": 3,
-		                "chokeMatte": 0,
-		                "blur": 7,
-		                "noise": {
-		                    "value": 0,
-		                    "units": "percentUnit"
-		                },
-		                "antiAlias": false,
-		                "transferSpec": {
-		                    "name": "Linear"
-		                },
-		                "layerConceals": true
-		            }
-		        }
-		    }]
-		}
+	{
+	    "version": "1.3.0",
+	    "timeStamp": 1445661660.797,
+	    "count": 4,
+	    "id": 1484,
+	    "layers": [{
+	        "id": 12,
+	        "index": 8,
+	        "type": "textLayer",
+	        "name": "bla"
+	    }, {
+	        "id": 13,
+	        "index": 7,
+	        "type": "layer",
+	        "name": "Ellipse 6"
+	    }, {
+	        "id": 14,
+	        "index": 6,
+	        "type": "layer",
+	        "name": "Ellipse 5"
+	    }, {
+	        "id": 7,
+	        "index": 5,
+	        "type": "shapeLayer",
+	        "name": "Ellipse 4"
+	    }, {
+	        "id": 5,
+	        "index": 4,
+	        "type": "textLayer",
+	        "name": "blabla"
+	    }, {
+	        "id": 4,
+	        "index": 3,
+	        "type": "shapeLayer",
+	        "name": "Ellipse 3"
+	    }, {
+	        "id": 3,
+	        "index": 2,
+	        "type": "shapeLayer",
+	        "name": "Ellipse 2"
+	    }, {
+	        "id": 2,
+	        "index": 1,
+	        "type": "shapeLayer",
+	        "name": "Ellipse 1"
+	    }, {
+	        "id": 1,
+	        "index": 0,
+	        "type": "backgroundLayer",
+	        "name": "Background"
+	    }],
+	    "comps": [{
+	        "id": 306740676,
+	        "name": "Layer Comp 1",
+	        "hasWarning": true,
+	        "position": true,
+	        "visibility": true,
+	        "appearance": true,
+	        "layerSettings": [{
+	            "enabled": true,
+	            "layerID": 1
+	        }, {
+	            "enabled": true,
+	            "vectorMask": {
+	                "offset": {
+	                    "horizontal": -211,
+	                    "vertical": -114
+	                }
+	            },
+	            "layerID": 2
+	        }, {
+	            "enabled": true,
+	            "vectorMask": {
+	                "offset": {
+	                    "horizontal": 63,
+	                    "vertical": -267
+	                }
+	            },
+	            "layerID": 3
+	        }, {
+	            "enabled": true,
+	            "vectorMask": {
+	                "offset": {
+	                    "horizontal": 49,
+	                    "vertical": 84
+	                }
+	            },
+	            "layerID": 4
+	        }, {
+	            "enabled": true,
+	            "layerSpecific": {
+	                "textLayerSettings": {
+	                    "warpStyle": "warpNone",
+	                    "warpValue": 0,
+	                    "warpPerspective": 0,
+	                    "warpPerspectiveOther": 0,
+	                    "warpRotate": "horizontal",
+	                    "textLayerSettingsWarpRect": [0, 0, 0, 0]
+	                }
+	            },
+	            "layerID": 5
+	        }, {
+	            "enabled": true,
+	            "vectorMask": {
+	                "offset": {
+	                    "horizontal": 37,
+	                    "vertical": -29
+	                }
+	            },
+	            "layerID": 7
+	        }, {
+	            "enabled": true,
+	            "layerSpecific": {
+	                "textLayerSettings": {
+	                    "warpStyle": "warpNone",
+	                    "warpValue": 0,
+	                    "warpPerspective": 0,
+	                    "warpPerspectiveOther": 0,
+	                    "warpRotate": "horizontal",
+	                    "textLayerSettingsWarpRect": [0, 0, 0, 0]
+	                }
+	            },
+	            "layerID": 12
+	        }]
+	    }, {
+	        "id": 312169337,
+	        "name": "Layer Comp 2",
+	        "hasWarning": true,
+	        "position": false,
+	        "visibility": true,
+	        "appearance": true,
+	        "layerSettings": [{
+	            "enabled": true,
+	            "layerID": 1
+	        }, {
+	            "enabled": true,
+	            "vectorMask": {
+	                "offset": {
+	                    "horizontal": -211,
+	                    "vertical": -114
+	                }
+	            },
+	            "layerID": 2
+	        }, {
+	            "enabled": true,
+	            "vectorMask": {
+	                "offset": {
+	                    "horizontal": 63,
+	                    "vertical": -267
+	                }
+	            },
+	            "layerID": 3
+	        }, {
+	            "enabled": true,
+	            "vectorMask": {
+	                "offset": {
+	                    "horizontal": 49,
+	                    "vertical": 84
+	                }
+	            },
+	            "layerID": 4
+	        }, {
+	            "enabled": true,
+	            "layerSpecific": {
+	                "textLayerSettings": {
+	                    "warpStyle": "warpNone",
+	                    "warpValue": 0,
+	                    "warpPerspective": 0,
+	                    "warpPerspectiveOther": 0,
+	                    "warpRotate": "horizontal",
+	                    "textLayerSettingsWarpRect": [0, 0, 0, 0]
+	                }
+	            },
+	            "layerID": 5
+	        }, {
+	            "enabled": true,
+	            "vectorMask": {
+	                "offset": {
+	                    "horizontal": 37,
+	                    "vertical": -29
+	                }
+	            },
+	            "layerID": 7
+	        }, {
+	            "enabled": true,
+	            "layerSpecific": {
+	                "textLayerSettings": {
+	                    "warpStyle": "warpNone",
+	                    "warpValue": 0,
+	                    "warpPerspective": 0,
+	                    "warpPerspectiveOther": 0,
+	                    "warpRotate": "horizontal",
+	                    "textLayerSettingsWarpRect": [0, 0, 0, 0]
+	                }
+	            },
+	            "layerID": 12
+	        }]
+	    }, {
+	        "id": 316287052,
+	        "name": "Layer Comp 3",
+	        "comment": "comp commnet",
+	        "hasWarning": true,
+	        "position": false,
+	        "visibility": true,
+	        "appearance": true,
+	        "layerSettings": [{
+	            "enabled": true,
+	            "layerID": 1
+	        }, {
+	            "enabled": true,
+	            "vectorMask": {
+	                "offset": {
+	                    "horizontal": -211,
+	                    "vertical": -114
+	                }
+	            },
+	            "layerID": 2
+	        }, {
+	            "enabled": true,
+	            "vectorMask": {
+	                "offset": {
+	                    "horizontal": 63,
+	                    "vertical": -267
+	                }
+	            },
+	            "layerID": 3
+	        }, {
+	            "enabled": true,
+	            "vectorMask": {
+	                "offset": {
+	                    "horizontal": 49,
+	                    "vertical": 84
+	                }
+	            },
+	            "layerID": 4
+	        }, {
+	            "enabled": true,
+	            "layerSpecific": {
+	                "textLayerSettings": {
+	                    "warpStyle": "warpNone",
+	                    "warpValue": 0,
+	                    "warpPerspective": 0,
+	                    "warpPerspectiveOther": 0,
+	                    "warpRotate": "horizontal",
+	                    "textLayerSettingsWarpRect": [0, 0, 0, 0]
+	                }
+	            },
+	            "layerID": 5
+	        }, {
+	            "enabled": true,
+	            "vectorMask": {
+	                "offset": {
+	                    "horizontal": 37,
+	                    "vertical": -29
+	                }
+	            },
+	            "layerID": 7
+	        }, {
+	            "enabled": true,
+	            "layerSpecific": {
+	                "textLayerSettings": {
+	                    "warpStyle": "warpNone",
+	                    "warpValue": 0,
+	                    "warpPerspective": 0,
+	                    "warpPerspectiveOther": 0,
+	                    "warpRotate": "horizontal",
+	                    "textLayerSettingsWarpRect": [0, 0, 0, 0]
+	                }
+	            },
+	            "layerID": 12
+	        }]
+	    }],
+	    "placed": [{
+	        "placedID": "a4b08876-ba20-1178-860a-9aaf4074c344",
+	        "name": "Ellipse 5.psb",
+	        "fileType": 943870018,
+	        "fileCreator": 943868237,
+	        "size": 1048576,
+	        "id": 1505,
+	        "layers": [{	
+	            "id": 14,
+	            "index": 0,
+	            "type": "shapeLayer",
+	            "name": "Ellipse 5"
+	        }]
+	    }, {
+	        "placedID": "a4b08877-ba20-1178-860a-9aaf4074c344",
+	        "name": "Ellipse 6.psb",
+	        "fileType": 943870018,
+	        "fileCreator": 943868237,
+	        "size": 1048576,
+	        "id": 1501,
+	        "layers": [{
+	            "id": 13,
+	            "index": 0,
+	            "type": "shapeLayer",
+	            "name": "Ellipse 6"
+	        }]
+	    }]
+	}
 
 
 	(note "count" is only present in Photoshop versions 14.2 and later, version will be 1.0.0 in Photoshop 14.1, and 1.1.0 in 14.2)
