@@ -313,9 +313,23 @@ Other events (present in the Photoshop Kevlar API since CS5.5)
 	desc1.putInteger( stringIDToTypeID( "height" ), maxThumbHeight );
 	desc1.putInteger( stringIDToTypeID( "format" ), 2 ); //only 2 == pixmap is supported for now
 
+	// "placedID" : Photoshop 16.1 and later, optional. reference smart object(s) within the document
+	//series of "ID" from layer:smartObject:{} or "placedID" from "image:placed:[{}]"
+
+	//var placedList = new ActionList();
+	//placedList.putString( "37b45136-b6b4-1178-944f-cc2a4c1f14fc", ); 
+	//placedList.putString( "354d49de-b6b4-1178-944f-cc2a4c1f14fc" ); //if nested. within the previous smart object
+	//placedList.putString( "354d49dd-b6b4-1178-944f-cc2a4c1f14fc" ); //etc, up to 5 ids
+	//desc1.putList( stringIDToTypeID( "placedID" ), placedList );
+
 	//Optional: "convertToWorkingRGBProfile" 
 	//if present and true, the thumbnail is converted to the working RGB space in "Color Settings..."
 	desc1.putBoolean( stringIDToTypeID( "convertToWorkingRGBProfile" ), true );
+
+	//"useICCProfile": optional, Photoshop 16.1, and later. 
+	//convert to profile with this name, e.g. srgb is "sRGB IEC61966-2.1"
+
+	//desc1.putString( stringIDToTypeID( "useICCProfile" ), "sRGB IEC61966-2.1");
 
 	//Note: "interpolation", "transform", "bounds", "boundsOnly", and "thread"	
 	//are supported in background-only (layer-less) documents 	
