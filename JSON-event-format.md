@@ -55,14 +55,18 @@ imageChanged only:
 
 ```javascript
 {
+  "version": "1.4.0",  //sem ver (http://semver.org) 1.0.0 PS 14.1; 1.1.0, 14.2; 1.2.0, 15.2; 1.3.0, 16.0 (2015 CC Spring); 1.4.0, 16.1 (2015 CC Fall)
   "timeStamp": 1370051898.075,  //time since last edit or save, seconds since 1970
   "count": 999,  //number of changes since document was last opened, new for 14.2
-  "version": "1.1.0",  //sem ver (http://semver.org)  1.0.0 in Photoshop 14.1, 1.1.0 in Photoshop 14.2 and later
   "id": 1123, //document id
   "file": "Shapes.psd",  //full path of the saved file for the doc, or the document title if unsaved.
-  "globalLight": { "altitude": 30, "angle": 120  }, //fx lighting angles
-  "bounds": {  "bottom": 360, "left": 0, "right": 504, "top": 0  }, //canvas bounds
   "resolution": 300, //resolution in dpi
+  "globalLight": { "altitude": 30, "angle": 120  }, //fx lighting angles
+  "generatorSettings":false, //generator settings object if any, false if none.
+  "profile":"sRGB IEC61966-2.1", //icc profile, (or "Untagged RGB" or "Bitmap")
+  "mode":"RGBColor", //color mode
+  "depth":8 //bit depth per channel
+  "bounds": {  "bottom": 360, "left": 0, "right": 504, "top": 0  }, //canvas bounds
   "comps": [ … ],  //an array of comp objects
   "layers": [ … ] ,  //an array of layer objects
   "placed": [ … ], //an array of placed objects (used by smart objects)
@@ -214,8 +218,7 @@ imageChanged only:
     {
     //... document entries for the smart object document
 	  "timeStamp": 1370051898.075,  //time since last edit or save, seconds since 1970
-	  "version": "1.1.0",  //sem ver (http://semver.org)  1.0.0 in Photoshop 14.1, 1.1.0 in Photoshop 14.2
-	  "id": 1123, //document id
+	  "version": "1.4.0",  //sem ver (http://semver.org)  1.0.0 in Photoshop 14.1, 1.1.0 in Photoshop 14.2
 	  "file": "Shapes.psd",  //any associated saved file for the doc
 	  "globalLight": { "altitude": 30, "angle": 120  },
 	  "bounds": {  "bottom": 360, "left": 0, "right": 504, "top": 0  },
