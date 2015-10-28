@@ -43,6 +43,10 @@ imageChanged only:
 * New artboard protection lock type, "artboardAutonest" reported in protection change/info
 * Duplicate layer & Group layers send layer:added:true/clipped: instead of image:changed:true
 * Smart object edit sends layer:smartObject:{} instead of layer:changed:true
+* Added 3 new keys to top level image info 
+  1 profile:(string) description of icc profile, e.g."sRGB IEC61966-2.1"]
+  1 mode:(string) color mode : Bitmap/Indexed/grayScale/Duotone/indexedColor/RGBColor/CMYKColorEnum/labColor/multichannel 
+  1 depth:(integer) bit depth per channel 1/8/16/32]
 * Also see Kevlar API addition for new parameters in the various send*ToNetworkClient APIs
 
 ## The Generator JSON format
