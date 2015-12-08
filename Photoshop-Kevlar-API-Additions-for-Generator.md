@@ -451,6 +451,16 @@ Other events (present in the Photoshop Kevlar API since CS5.5)
  	//clip the layer thumbnail to the document canvas bounds (default is false)
 	desc1.putBoolean( stringIDToTypeID( "clipToDocumentBounds" ), true );
  
+ 	//Optional: clipBounds
+ 	//clip the layer thumbnail to an arbitraryRect
+
+	var clipBounds = new ActionDescriptor();
+	clipBounds.putInteger(stringIDToTypeID( "top" ), top);
+	clipBounds.putInteger(stringIDToTypeID( "left" ), left);
+	clipBounds.putInteger(stringIDToTypeID( "right" ), right);
+	clipBounds.putInteger(stringIDToTypeID( "bottom" ), bottom);
+	desc1.putObject( stringIDToTypeID( "clipBounds" ), stringIDToTypeID( "clipBounds" ), clipBounds );
+
  	//Optional: bounds
  	//return the thumbnail bounds as JSON on same transaction. (default is false)
 	desc1.putBoolean( stringIDToTypeID( "bounds" ), true );
