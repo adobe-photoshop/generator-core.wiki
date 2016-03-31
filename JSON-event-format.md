@@ -267,6 +267,11 @@ Only associated with photo layers.
 }
 ```
 ###Text
+- `text` parameter
+- `text.textKey` string of text
+- `text.textClickPoint` represents upper left corner of textbox. This is calculated as a percentage of the canvas size.
+- `text.boundingBox`...
+- `text.bounds`
 ```javascript
 {
     "id": 146,
@@ -368,3 +373,4 @@ Only associated with photo layers.
     }
 }
 ```
+
