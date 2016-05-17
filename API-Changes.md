@@ -2,6 +2,14 @@
 
 ## v2.x to v3.x
 
+### 3.8.x
+
+* New optional settings for `getPixmap()`: `settings.ClipBounds`
+* Requires version v17.0 of Photoshop
+* Change to scaling logic in `getPixmap()`
+* Several Bug Fixes
+* Suppress logs to stdout unless "-v" argument supplied to generator
+
 ### 3.7.x
 
 * New optional setting for `savePixmap()`:  `settings.useJPGEncoding`
