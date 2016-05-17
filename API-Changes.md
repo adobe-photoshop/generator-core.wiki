@@ -2,6 +2,11 @@
 
 ## v2.x to v3.x
 
+### 3.7.x
+
+* New optional setting for `savePixmap()`:  `settings.useJPGEncoding`
+  Supported only for FLITE transcoding to JPEGs, possible values are "optimal" and "precomputed".
+
 ### 3.6.x
 
 * New optional setting for `getPixmap()`.  `settings.getICCProfileData`: If true then the final ICC profile for the image is included along with the returned pixmap.  If using FLITE to convert to a supported output format, the color profile will be embedded.
