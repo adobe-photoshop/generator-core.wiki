@@ -2,6 +2,10 @@
 
 ## v2.x to v3.x
 
+### 3.6.x
+
+* New optional setting for `getPixmap()`.  `settings.getICCProfileData`: If true then the final ICC profile for the image is included along with the returned pixmap.  If using FLITE to convert to a supported output format, the color profile will be embedded.
+
 ### 3.5.x
 
 * **Addition** - `Generator.prototype.startWebsocketServer` has a new optional parameter `domain`.  If a node Module is provided, it will be used to register a `Domain` on the server after it is started.  See `lib/rpc/DomainManager.loadDomainModule()` for more information.  Previously, domains were registered by the client which would provide a full local file path to the domain specification.  Now it is possible for plugins to register domains at start-up.
