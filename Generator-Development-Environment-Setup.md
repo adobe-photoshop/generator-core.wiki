@@ -56,7 +56,7 @@ From your terminal or GitBash prompt, enter the Generator Core directory. If you
 
 Next, start the NodeJS interpreter, pointing it to both the main source file for Generator Core (`app.js`) and the folder that contains Generator plug-ins to be loaded (`../plugins`)
 
-```node app.js -f ../plugins```
+```node app.js -v -f ../plugins```
 
 If Generator successfully started up, you'll see messages on your terminal that look something like this:
 
@@ -64,6 +64,8 @@ If Generator successfully started up, you'll see messages on your terminal that 
 [debug:core 10:17:52.791 generator.js:1102:21] Loading plugin: generator-assets
 [debug:core 10:17:52.842 generator.js:1116:21] Plugin loaded: generator-assets
 ```
+
+If you prefer not to see debug log messages in the console, omit the "-v" option.  You can then `tail -f` the logs in the [generator log file](https://github.com/adobe-photoshop/generator-core/wiki/Generator-Log-Locations)
 
 And, if you have a document open in Photoshop, you'll see a new "Image Assets" menu item in the "Generate" menu. It should look like this:
 
@@ -95,7 +97,7 @@ Note that node-inspector will continue to run while we debug Generator.
 
 Next, back in the other terminal, re-launch Generator with debugging enabled:
 
-```$ node --debug app.js -f ../plugins```
+```$ node --debug app.js -v -f ../plugins```
 
 Note the additional `--debug` flag. 
 
