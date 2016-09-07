@@ -42,6 +42,8 @@ If multiple configuration files are found, their contents are merged. Below is t
 
 Note that `.json` files must contain JSON and `.js` files must contain a single JavaScript module.
 
+Click here for [Configuration Options](https://github.com/adobe-photoshop/generator-assets/wiki/Configuration-Options)
+
 ## The code
 
 The initial code for this came in as [pull request #68](https://github.com/adobe-photoshop/generator/pull/68)
