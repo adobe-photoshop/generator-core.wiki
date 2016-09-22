@@ -1,5 +1,8 @@
 ###  Node versions for various versions of Photoshop Generator (inside Photoshop app package/app folder)
 
-* cc 2015.0 (16.0)  node 0.10.37
-* cc 2015.1 (16.1)  node 0.10.40
-* [next version]    node 4.3.1
+* CC 2015.0 (16.0)  Node 0.10.37
+* CC 2015.1 (16.1)  Node 0.10.40
+* CC 2015.5 (17)    Node 4.3.1
+
+To get Node's version you can do:  
+`$ /Applications/Adobe Photoshop CC 2015.5/Adobe Photoshop CC 2015.5.app/Contents/MacOS/node -v`
