@@ -42,6 +42,10 @@ For Photoshop to automatically discover plug-ins, they must be placed in one of 
 
 2. Third-party Plug-ins that are intended to be run in the built-in Generator will be placed (by the user) inside a "Generator" folder inside the third-party plugins folder (i.e. "Plug-ins/Generator" inside the "Applications/Adobe Photoshop CC" folder on mac). When Photoshop ships, it will ship with an empty "Generator" subfolder inside the third-party Plug-ins folder (just as we currently ship with an empty "Panels" subfolder).
 
+3. Non-Photoshop Adobe plug-ins may be installed in the following global location:
+ - mac: `/Library/Application\ Support/Adobe/Plug-Ins/CC/Generator/`
+ - win: `C:\Program Files\Common Files\Adobe\Plug-Ins\CC\Generator`
+
 Plug-ins that _ship with_ photoshop will contain a generator.jsx file that is read by PS at PS startup. This will be used to build the "Generate" menu for built-in features when Generator has not yet been enabled (and isn't running). This is described in more detail in the "menu" section below.
 
 ### Generator connection, initialization, and shutdown
