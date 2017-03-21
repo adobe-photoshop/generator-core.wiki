@@ -4,4 +4,4 @@ __Note__: This is not a complete list of Generator plug-ins. If you've built a G
 * [LiveShare PS](http://www.invisionapp.com/new-features/24/liveshare-ps-real-time-design-meetings-inside-photoshop) by [InVision](http://invisionapp.com)
 * [render.ly](http://render.ly/) by [Airnauts](http://airnauts.com/)
 * [Expresso!](https://github.com/fcamarlinghi/expresso) by [Francesco Camarlinghi](http://minifloppy.it/)
-* [Parallax Exporter](https://developer.apple.com/tvos/human-interface-guidelines/resources/#Parallax Exporter Plug-In for Adobe Photoshop) by [Apple](https://developer.apple.com)
+* [Parallax Exporter](https://developer.apple.com/tvos/human-interface-guidelines/resources/#Parallax%20Exporter%20Plug-In%20for%20Adobe%20Photoshop) by [Apple](https://developer.apple.com)
