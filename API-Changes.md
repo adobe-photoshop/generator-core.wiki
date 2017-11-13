@@ -2,6 +2,11 @@
 
 ## v2.x to v3.x
 
+### 3.11.2
+* Use shared Photoshop scripting engine for most ExtendScript execution (Performance improvement)
+* Blacklist device preview plugin
+* Several Bug Fixes
+
 ### 3.8.x
 
 * New optional settings for `getPixmap()`: `settings.ClipBounds`
