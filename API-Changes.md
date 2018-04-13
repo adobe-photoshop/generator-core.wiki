@@ -2,6 +2,9 @@
 
 ## v2.x to v3.x
 
+### 3.11.3
+* Minor bug fixes, updated `ws` dependency, switched to package-lock.json file for `npm`
+
 ### 3.11.2
 * Use shared Photoshop scripting engine for most ExtendScript execution (Performance improvement)
 * Blacklist device preview plugin
