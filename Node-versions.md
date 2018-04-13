@@ -7,3 +7,5 @@
 
 To get Node's version you can do:  
 `$ /Applications/Adobe Photoshop CC 2015.5/Adobe Photoshop CC 2015.5.app/Contents/MacOS/node -v`
+
+Currently evaluating v8.11.1: generally stable
