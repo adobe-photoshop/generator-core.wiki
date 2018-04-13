@@ -7,6 +7,10 @@ Download and install the following packages:
 1. [NodeJS](http://nodejs.org/)
 2. [Git (or GitBash on Windows)](http://git-scm.com/download/)
 
+  - Photoshop currently provides Node.js v4.8.4
+  - Currently evaluating v18.11.1
+  - Recommend `npm` > 5 for development
+
 Open a terminal window on a Mac, or a GitBash prompt on Windows, and type ```node --version```, ```npm --version``` and ```git --version``` to confirm that node, the node package manager npm, and git are installed correctly.
 
 ## Change Generator Settings in Photoshop
@@ -78,6 +82,9 @@ You can stop Generator by ending the node process, e.g., by typing control-C in 
 Generator will also exit whenever the Photoshop application exits. If you restart Photoshop, you'll also have to restart Generator using the node command above.
  
 ## Debug Generator
+With recent versions of node.js and chrome, you can simply start node with the `node --inspect` option and use chrome's inspect feature [chrome://inspect/#devices](chrome://inspect/#devices).  
+
+Alternate (node 4) instructions...
 
 You can use the [node-inspector](https://github.com/node-inspector/node-inspector) program to debug the Generator core or its plugins. The node-inspector program runs as a persistent background process and is accessed via a web browser. Install it system-wide with the npm command:
 
