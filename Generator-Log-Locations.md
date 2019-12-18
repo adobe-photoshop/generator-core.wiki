@@ -2,15 +2,15 @@ The built-in Generator process (launched by PS) logs to the following locations:
 
 **Mac:**
 
-`/Users/[your username]/Library/Logs/Adobe/Adobe Photoshop CC 2019/Generator`
+`/Users/[your username]/Library/Logs/Adobe/Adobe Photoshop 2019/Generator`
 
 **Windows:**
 
-`C:\Users\[your username]\AppData\Roaming\Adobe\Adobe Photoshop CC 2019\Generator\logs`
+`C:\Users\[your username]\AppData\Roaming\Adobe\Adobe Photoshop 2019\Logs\Generator`
 
-*In the next release, the location will be:*
+*In earlier releases, the location might be like:*
 
-`C:\Users\[your username]\AppData\Roaming\Adobe\Adobe Photoshop CC 2019\Logs\Generator`
+`C:\Users\[your username]\AppData\Roaming\Adobe\Adobe Photoshop CC 2018\Generator\logs`
 
 **Different Versions:**
 
