@@ -58,9 +58,10 @@ From your terminal or GitBash prompt, enter the Generator Core directory. If you
 
 ```cd ../../generator-core```
 
-Next, start the NodeJS interpreter, pointing it to both the main source file for Generator Core (`app.js`) and the folder that contains Generator plug-ins to be loaded (`../plugins`)
+Next, start the NodeJS interpreter, pointing it to both the main source file for Generator Core (`app.js`) and the folder that contains Generator plug-ins to be loaded (`~/src/plugins`).  
+**IMPORTANT** As of October 2020, the provided directory must be an absolute path and not contain symlinked subdirectories.  See [bug #421](https://github.com/adobe-photoshop/generator-core/pull/421) for more info.
 
-```node app.js -v -f ../plugins```
+```node app.js -v -f ~/src/plugins```
 
 If Generator successfully started up, you'll see messages on your terminal that look something like this:
 
@@ -104,7 +105,7 @@ Note that node-inspector will continue to run while we debug Generator.
 
 Next, back in the other terminal, re-launch Generator with debugging enabled:
 
-```$ node --debug app.js -v -f ../plugins```
+```$ node --debug app.js -v -f ~/src/plugins```
 
 Note the additional `--debug` flag. 
 
