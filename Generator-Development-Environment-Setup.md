@@ -7,9 +7,7 @@ Download and install the following packages:
 1. [NodeJS](http://nodejs.org/)
 2. [Git (or GitBash on Windows)](http://git-scm.com/download/)
 
-  - Photoshop currently provides Node.js v4.8.4
-  - Currently evaluating v8.11.1
-  - Recommend `npm` > 5 for development
+  - Photoshop currently provides Node.js v18.13.0
 
 Open a terminal window on a Mac, or a GitBash prompt on Windows, and type ```node --version```, ```npm --version``` and ```git --version``` to confirm that node, the node package manager npm, and git are installed correctly.
 
