@@ -1,5 +1,6 @@
 ### Status
 
+* [08/05/24] Updating menu path: "File > Generate" is now "File > Automate > Generator Plugins".
 * [07/20/13] Third draft, edited by Joel Brandt after architecture review with Russell, Seetha, and T-bone. Major change is removal of any tasks related to "unsafe times" to use Generator. Also clarified the "node initialized" events.
 * [07/16/13] Second draft, edited by Joel Brandt after a few meetings with Seetha and a review by Tom McRae
 * [07/11/13] First draft, written by Dennis Kehrig and Joel Brandt, as a result of a meeting between Tim Riot, Dennis Kehrig, and Joel Brandt.
@@ -14,11 +15,13 @@ The built-in Generator core will run in a Node process that is exec'ed by Photos
 
 ### Multiple generators
 
-Besides the built-in, pipe-based Generator, multiple other Generators can connect via TCP/IP at the same time without stopping other existing Generator processes from running. This is is intended to support two workflows: 1.) third-party development of new plug-ins, and 2.) running of plug-ins from the command line as part of "build processes" for Web designers and developers.
+Besides the built-in, pipe-based Generator, multiple other Generators can connect via TCP/IP at the same time without stopping other existing Generator processes from running. This is is intended to support two workflows: 
+1. third-party development of new plug-ins
+2. running of plug-ins from the command line as part of "build processes" for Web designers and developers.
 
 Allowing multiple Generators is necessary because some plug-ins may require a newer version of Generator (or the Node runtime) to run. At the same time, built-in plug-ins may be incompatible with the new version of Generator. It would be confusing to the user if built-in features went away because of an external event, and it would be frustrating to the user if they could not use both built-in and third-party features at the same time. Moreover, we cannot _prevent_ users from creating multiple _external_ Generator processes (because KVLR supports multiple connections). So, it is beneficial to support it explicitly.
 
-**Multiple Generators are allowed to be connected at the same time.** Connecting a new Generator does **not** disconnect (or affect) any other Generator connections. Each Generator connection has its own section in the "File > Generate" menu (as described below).
+**Multiple Generators are allowed to be connected at the same time.** Connecting a new Generator does **not** disconnect (or affect) any other Generator connections. Each Generator connection has its own section in the "File > Automate > Generator Plugins" menu (as described below).
 
 ### Plug-Ins
 
@@ -38,7 +41,7 @@ Each Generator plug-in will be in its own folder, and that folder must be a vali
 
 For Photoshop to automatically discover plug-ins, they must be placed in one of three locations.  See the [[Home Page | Home]] for the list of directories.
 
-Plug-ins that _ship with_ photoshop will contain a generator.jsx file that is read by PS at PS startup. This will be used to build the "Generate" menu for built-in features when Generator has not yet been enabled (and isn't running). This is described in more detail in the "menu" section below.
+Plug-ins that _ship with_ photoshop will contain a generator.jsx file that is read by PS at PS startup. This will be used to build the "Generator Plugins" menu for built-in features when Generator has not yet been enabled (and isn't running). This is described in more detail in the "menu" section below.
 
 ### Generator connection, initialization, and shutdown
 
@@ -68,13 +71,13 @@ There are three ways to enable the built-in Generator:
 
 When Generator gets enabled, Photoshop launches the built-in Generator. When Photoshop launches and Generator is enabled, the built-in Generator is launched as well.
 
-When disabling the built-in Generator, the built-in Generator needs to be terminated. Photoshop should first send a "shutdown" event to Generator (the same event as mentioned in the "shutdown" section above), and wait at least (some timeout) seconds before killing the process if Generator fails to exit on its own. Finally, the "built-in" section of the "File > Generate" menu should be cleared.
+When disabling the built-in Generator, the built-in Generator needs to be terminated. Photoshop should first send a "shutdown" event to Generator (the same event as mentioned in the "shutdown" section above), and wait at least (some timeout) seconds before killing the process if Generator fails to exit on its own. Finally, the "built-in" section of the "File > Automate > Generator Plugins" menu should be cleared.
 
-**Note:** The enabled/disabled state of the _built-in_ Generator has no bearing on whether external Generator processes can connect over TCP. Disabling the built-in Generator does *not* close TCP-based Generators. TCP-based Generator processes should be able to add menu items to (their section of) the Generate menu at any time. All that is required for a TCP-based Generator to work is for remote connections to be enabled. 
+**Note:** The enabled/disabled state of the _built-in_ Generator has no bearing on whether external Generator processes can connect over TCP. Disabling the built-in Generator does *not* close TCP-based Generators. TCP-based Generator processes should be able to add menu items to (their section of) the "Generator Plugins" menu at any time. All that is required for a TCP-based Generator to work is for remote connections to be enabled. 
 
 ### Menus
 
-Every Generator process that is connected to Photoshop will get its own section in the "Generate" menu (with the sections separated by a menu separator bar). In the typical case, there will only be one section (for the built-in Generator) and possibly one section for a Generator that was launched from the command line.
+Every Generator process that is connected to Photoshop will get its own section in the "Generator Plugins" menu (with the sections separated by a menu separator bar). In the typical case, there will only be one section (for the built-in Generator) and possibly one section for a Generator that was launched from the command line.
 
 Menu sections will have a 1:1 mapping with KVLR connections (and Generator processes). Whenever a request to add a menu item comes over a KVLR connection, that menu item will be added to the appropriate section. Whenever a menu is picked by the user, that event will ONLY be sent to the matchking KVLR connetion. Finally, when PS observes that a KVLR connection has closed, PS should remove the menu section for that connection. (It is likely that developers will crash TCP-connected Generators during the development process. So, it is ideal if PS handles the cleanup of menus whenever it sees a connection close rather than relying on Generator to remove the menus during its normal shutdown.)
 
@@ -82,11 +85,11 @@ The menu section for the built-in generator will be special in a number of ways:
 
 1. It will always be the first menu section.
 
-2. When the built-in generator is in its "undefined" state (i.e. it has never been used, as described above), the "File > Generate" menu will be populated with a "dummy" menu. In this case, Photoshop will use JSX files placed in the `Presets/Scripts` directory (which will ONLY exist in the plugins we ship by default) to create menu entries for the built-in features. (`Presets/Scripts/generate.jsx` is an example.) When one of these dummy menu items is chosen, then the built-in generator will be enabled (and the checkbox checked in preferences), Generator will be started, and the built-in generator process will send the necessary commands to re-create (replace) the "dummy" menu.
+2. When the built-in generator is in its "undefined" state (i.e. it has never been used, as described above), the "File > Automate > Generator Plugins" menu will be populated with a "dummy" menu. In this case, Photoshop will use JSX files placed in the `Presets/Scripts` directory (which will ONLY exist in the plugins we ship by default) to create menu entries for the built-in features. (`Presets/Scripts/generate.jsx` is an example.) When one of these dummy menu items is chosen, then the built-in generator will be enabled (and the checkbox checked in preferences), Generator will be started, and the built-in generator process will send the necessary commands to re-create (replace) the "dummy" menu.
 
 3. When a "dummy" menu item is chosen, Photoshop will cache the menu events until the built-in Generator launched, initialized, and has replaced its menu items. Generator will send an "initialized" command to PS when it is ready. At that point, the menu events will be sent to that Generator process (KVLR connection).
 
-4. If the user _explicitly_ disables generator in the preferences (after it has been enabled by any means), then the dummy menus will not be created (even on PS re-launch). Instead, the "Generate" menu will be disabled. Execution of ExtendScript code that would enable generator in the "undefined" state will _still_ enable Generator if Generator is in the "disabled" state.
+4. If the user _explicitly_ disables generator in the preferences (after it has been enabled by any means), then the dummy menus will not be created (even on PS re-launch). Instead, the "Generator Plugins" menu will be disabled. Execution of ExtendScript code that would enable generator in the "undefined" state will _still_ enable Generator if Generator is in the "disabled" state.
 
 **Open question:** How do we know when PS can stop caching menu events if the menu event subscription never happens? Can we flush them at some point?  (e.g. the "generator-is-ready" command from above in the init section).  Will there be a timeout?
 
@@ -94,7 +97,7 @@ When the built-in Generator is enabled, then Generator will handle the creation 
 
 **Note:** Menus for third-party plugins will NOT be displayed if the user has _explicitly_ disabled Generator in the preferences. This is by design.
 
-Photoshop does not check or uncheck any menu items by itself. If the user selects an item in the File > Generate menu, an event is sent to the Generator instance that created the menu item, and the corresponding Generator plugin is responsible for checking/unchecking it. (Along similar lines, plugins may disable or enable menu items in their section at any time.)
+Photoshop does not check or uncheck any menu items by itself. If the user selects an item in the "File > Automate > Generator Plugins" menu, an event is sent to the Generator instance that created the menu item, and the corresponding Generator plugin is responsible for checking/unchecking it. (Along similar lines, plugins may disable or enable menu items in their section at any time.)
 
 ### Potentially bad interaction with other PS features
 
