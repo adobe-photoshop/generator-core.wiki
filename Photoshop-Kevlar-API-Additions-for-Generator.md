@@ -1298,7 +1298,7 @@ Replies to the above APIs are returned on the same socket as the JavaScript requ
 		- Height (uint32)
 		- Row bytes (uint32)
 		- Mode (byte)  (only 1, rgb, supported at present)
-		- # Channels (byte)
+		- Number of channels (byte)
 		- Bits per channel (byte)
 		- (followed by ARGB pixels)
 		  
