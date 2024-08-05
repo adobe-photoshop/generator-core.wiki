@@ -1,5 +1,5 @@
 
-# **Note: This page is out of date.**  The [updated spec](https://github.com/adobe-photoshop/generator-assets/wiki/Generate-Web-Assets-Functional-Spec) is in the [generator-assets](https://github.com/adobe-photoshop/generator-assets) wiki.
+# **Note: This page is out of date.**  The [updated spec](https://github.com/adobe-photoshop/generator-assets/wiki/Generate-Image-Assets-Functional-Spec) is in the [generator-assets](https://github.com/adobe-photoshop/generator-assets) wiki.
 
 ## Generator
 
