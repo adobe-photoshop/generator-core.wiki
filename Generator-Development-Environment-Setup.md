@@ -70,9 +70,7 @@ If Generator successfully started up, you'll see messages on your terminal that 
 
 If you prefer not to see debug log messages in the console, omit the "-v" option.  You can then `tail -f` the logs in the [generator log file](https://github.com/adobe-photoshop/generator-core/wiki/Generator-Log-Locations)
 
-And, if you have a document open in Photoshop, you'll see a new "Image Assets" menu item in the "Generate" menu. It should look like this:
-
-![Generate menu with development assets plugin loaded](http://f.cl.ly/items/0k420D0e0v1Z421e2X0l/Screen%20Shot%202014-05-17%20at%203.45.25%20PM.png)
+When you have a document open in Photoshop, you'll see a new "Image Assets" menu item under the menu "File > Automate > Generator Plugins". 
 
 The first disabled "Image Assets" menu is from the disabled built-in Generator. The second enabled "Image Assets" menu is from the node process you just launched.
 
